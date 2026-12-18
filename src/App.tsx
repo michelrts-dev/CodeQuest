@@ -26,6 +26,7 @@ const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
 function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -35,13 +36,15 @@ function App() {
       setSession(data.session);
       setAuthLoading(false);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
     });
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
   if (authLoading) return <div className="auth-loading" role="status">Preparando sua jornada...</div>;
+  if (recoveryMode) return <AuthScreen recoveryMode onRecoveryComplete={() => setRecoveryMode(false)} />;
   if (!session) return <AuthScreen />;
   return <AuthenticatedApp session={session} />;
 }
