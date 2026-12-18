@@ -131,3 +131,8 @@ button:focus-visible{outline:2px solid #a88cff;outline-offset:3px}
 .editor-stdin textarea::placeholder{color:#66728b}
 .editor-stdin textarea:focus-visible{outline:2px solid #a58aff;outline-offset:2px}
 .editor-stdin>span{color:#78849e;font-size:9px}
+
+.detail-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.detail-actions .secondary-button{margin:0}
+.detail-actions button{min-height:36px}
+@media(max-width:480px){.detail-actions{flex-direction:column;align-items:stretch}.detail-actions button{width:100%}}
