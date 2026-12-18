@@ -60,7 +60,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
   const [totalXp, setTotalXp] = useState(0);
   const [completedChallenges, setCompletedChallenges] = useState(0);
   const worlds = learningWorlds.map((world) => world.id === 1
-    ? { ...world, progress: Math.round((completedChallenges / 3) * 100), status: completedChallenges >= 3 ? "completed" as const : "available" as const }
+    ? { ...world, progress: Math.round((completedChallenges / 6) * 100), status: completedChallenges >= 6 ? "completed" as const : "available" as const }
     : world);
   const level = Math.floor(totalXp / 100) + 1;
 
@@ -136,7 +136,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
         <div className="side-stats">
           <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>{totalXp} XP</strong></div>
           <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>0 dias</strong></div>
-          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Desafios concluídos</span><strong>{completedChallenges} / 3</strong></div>
+          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Desafios concluídos</span><strong>{completedChallenges} / 6</strong></div>
         </div>
 
         <div className="sidebar-bottom">
@@ -199,7 +199,7 @@ function Dashboard({ xp, level, worlds, onOpenWorld, onOpenSection }: { xp: numb
           <h2>Desperte seu<br /><span>potencial</span> digital.</h2>
           <p>Todo grande desenvolvedor começou com uma primeira linha de código. Sua história começa no Núcleo da Programação.</p>
           <button className="primary-button" onClick={() => onOpenWorld(worlds[0])}>Continuar jornada <ArrowRight size={17} /></button>
-          <div className="hero-meta"><span><BookOpen size={14} /> 3 desafios iniciais</span><span><Gem size={14} /> +150 XP disponíveis</span></div>
+          <div className="hero-meta"><span><BookOpen size={14} /> 6 desafios iniciais</span><span><Gem size={14} /> +300 XP disponíveis</span></div>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="planet-ring ring-one" /><div className="planet-ring ring-two" />
@@ -250,7 +250,7 @@ function WorldsPage({ worlds, onOpenWorld }: { worlds: LearningWorld[]; onOpenWo
 
 function WorldDetail({ world, onBack, onOpenMissions, onOpenEditor }: { world: LearningWorld; onBack: () => void; onOpenMissions: () => void; onOpenEditor: () => void }) {
   const locked = world.status === "locked";
-  return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : world.id === 1 ? "Este mundo está disponível para testes. A primeira versão oferece três desafios introdutórios e um editor para praticar JavaScript, Python e C++." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.id === 1 ? "3 desafios iniciais disponíveis" : `${world.lessons} lições planejadas`}</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked ? <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div> : world.id === 1 ? <div className="detail-actions"><button className="primary-button" type="button" onClick={onOpenMissions}>Começar missões <ChevronRight size={15} /></button><button className="secondary-button" type="button" onClick={onOpenEditor}>Abrir editor <Code2 size={15} /></button></div> : null}</div></div>;
+  return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : world.id === 1 ? "Este mundo está disponível para testes. A primeira versão oferece seis desafios introdutórios e um editor para praticar JavaScript, Python e C++." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.id === 1 ? "6 desafios iniciais disponíveis" : `${world.lessons} lições planejadas`}</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked ? <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div> : world.id === 1 ? <div className="detail-actions"><button className="primary-button" type="button" onClick={onOpenMissions}>Começar missões <ChevronRight size={15} /></button><button className="secondary-button" type="button" onClick={onOpenEditor}>Abrir editor <Code2 size={15} /></button></div> : null}</div></div>;
 }
 
 function SettingsPage({ displayName, email, onSave, onSignOut }: { displayName: string; email: string; onSave: (name: string) => Promise<void>; onSignOut: () => Promise<void> }) {
