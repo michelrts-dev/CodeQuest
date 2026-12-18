@@ -62,12 +62,12 @@ export default function EditorPage() {
   const exercise = exercises.find((item) => item.id === language)!;
   const currentCode = code[language];
   const isStructureReady = language === "javascript"
-    ? /\\bconsole\\s*\\.\\s*log\\s*\\(/.test(currentCode)
+    ? /\bconsole\s*\.\s*log\s*\(/.test(currentCode)
     : language === "python"
-      ? /\\bprint\\s*\\(/.test(currentCode)
-      : /#\\s*include\\s*<iostream>/.test(currentCode)
-        && /\\bint\\s+main\\s*\\(/.test(currentCode)
-        && /\\b(?:std\\s*::\\s*)?cout\\s*<</.test(currentCode);
+      ? /\bprint\s*\(/.test(currentCode)
+      : /#\s*include\s*<iostream>/.test(currentCode)
+        && /\bint\s+main\s*\(/.test(currentCode)
+        && /\b(?:std\s*::\s*)?cout\s*<</.test(currentCode);
 
   const changeLanguage = (next: Language) => {
     setLanguage(next);
