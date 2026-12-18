@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import AuthScreen from "./components/AuthScreen";
 import MissionsPage from "./components/MissionsPage";
+import EditorPage from "./components/EditorPage";
 import type { ReactNode } from "react";
 import {
   Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
@@ -12,12 +13,13 @@ import {
 } from "lucide-react";
 import { learningWorlds, type LearningWorld } from "./data/worlds";
 
-type Section = "Visão geral" | "Mundos" | "Missões" | "Projetos" | "Comunidade" | "Configurações";
+type Section = "Visão geral" | "Mundos" | "Missões" | "Editor" | "Projetos" | "Comunidade" | "Configurações";
 
 const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Visão geral", icon: LayoutDashboard },
   { label: "Mundos", icon: Compass },
   { label: "Missões", icon: Swords },
+  { label: "Editor", icon: Code2 },
   { label: "Projetos", icon: Code2 },
   { label: "Comunidade", icon: Users },
   { label: "Configurações", icon: Settings2 },
@@ -155,6 +157,8 @@ function AuthenticatedApp({ session }: { session: Session }) {
             <WorldsPage onOpenWorld={setSelectedWorld} />
           ) : section === "Missões" ? (
             <MissionsPage userId={session.user.id} totalXp={totalXp} onXpChange={setTotalXp} />
+          ) : section === "Editor" ? (
+            <EditorPage />
           ) : section === "Configurações" ? (
             <SettingsPage displayName={displayName} email={session.user.email ?? ""} onSave={saveDisplayName} onSignOut={signOut} />
           ) : (
