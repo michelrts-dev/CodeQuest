@@ -47,7 +47,7 @@ Para cada desafio:
 1. Abra Editor.
 2. Alterne entre JavaScript, Python e C++ e confira se cada código fica preservado.
 3. Edite o código e use Restaurar para voltar ao modelo inicial da linguagem.
-4. Use Ver dica e Verificar estrutura.
+4. Use Ver dica e Verificar estrutura. Para este exercício, qualquer texto é válido: a verificação deve conferir apenas o uso de `console.log()`, `print()` ou a estrutura básica C++ solicitada, sem exigir uma frase específica.
 5. Digite valores no campo Entrada padrão (stdin).
 6. Confira se a interface aceita até 4.000 caracteres.
 
