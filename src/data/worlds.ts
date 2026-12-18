@@ -13,7 +13,7 @@ export interface LearningWorld {
 }
 
 export const learningWorlds: LearningWorld[] = [
-  { id: 1, name: "Núcleo da Programação", subtitle: "A base de toda jornada", language: "LÓGICA", color: "violet", symbol: "01", progress: 68, status: "available", lessons: 12 },
+  { id: 1, name: "Núcleo da Programação", subtitle: "A base de toda jornada", language: "LÓGICA", color: "violet", symbol: "01", progress: 0, status: "available", lessons: 3 },
   { id: 2, name: "Estrutura Web", subtitle: "Construa a estrutura da web", language: "HTML", color: "orange", symbol: "HTML", progress: 0, status: "locked", lessons: 10 },
   { id: 3, name: "Laboratório Visual", subtitle: "Dê vida às suas interfaces", language: "CSS", color: "blue", symbol: "CSS", progress: 0, status: "locked", lessons: 10 },
   { id: 4, name: "Metrópole Dinâmica", subtitle: "Programe experiências interativas", language: "JS", color: "yellow", symbol: "JS", progress: 0, status: "locked", lessons: 14 },
