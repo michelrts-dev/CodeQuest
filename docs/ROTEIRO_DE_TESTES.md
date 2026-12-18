@@ -29,13 +29,11 @@ Este roteiro separa funcionalidades testáveis das que ainda dependem de infraes
 ## Fase 2 — Missões e XP
 
 Há três desafios iniciais:
-
 - JavaScript: `console.log`
 - Python: `print`
 - C++: `cout`
 
 Para cada desafio:
-
 1. Selecione uma alternativa incorreta e envie. A missão deve continuar disponível.
 2. Selecione a alternativa correta e envie.
 3. Confira a confirmação e o acréscimo de 50 XP.
@@ -53,24 +51,24 @@ Para cada desafio:
 5. Digite valores no campo Entrada padrão (stdin).
 6. Confira se a interface aceita até 4.000 caracteres.
 
-**Limitação atual:** o botão Executar chama o gateway autenticado, mas a execução real ainda depende de conectar o serviço isolado. Enquanto isso não for feito, a resposta esperada é uma mensagem clara de executor indisponível (HTTP 503). Não considere execução aprovada nesta fase.
+**Resultado esperado:** o editor preserva os códigos separados por linguagem e permite editar a entrada padrão.
 
-## Fase 4 — Executor isolado
+## Fase 4 — Execução em nuvem
 
-Esta fase só começa depois que uma instância própria do executor estiver preparada e protegida. Siga o guia [EXECUTOR_LOCAL.md](EXECUTOR_LOCAL.md) e os avisos em [supabase/README.md](../supabase/README.md).
+A execução passa pelo Supabase e por um serviço externo de sandbox. Não é necessário instalar nada no computador. Consulte [EXECUTOR_LOCAL.md](EXECUTOR_LOCAL.md) para entender o fluxo em nuvem e seus limites.
 
-Casos de teste necessários antes de liberar execução:
+Teste:
+1. JavaScript com saída simples.
+2. Python com saída simples.
+3. C++ com compilação e saída simples.
+4. Programa que leia um valor de stdin.
+5. Erro de sintaxe/compilação.
+6. Programa sem saída.
+7. Limite de tempo e memória.
+8. Limite de requisições por usuário.
+9. Tentativa sem sessão autenticada.
 
-- JavaScript com saída simples e leitura de stdin.
-- Python com saída simples e leitura de stdin.
-- C++ com compilação e saída simples.
-- Erro de sintaxe/compilação.
-- Programa sem saída.
-- Limite de tempo e memória.
-- Limite de requisições por usuário.
-- Tentativa sem sessão autenticada.
-
-**Não exponha o executor local à internet.** A instância local e a Edge Function hospedada são ambientes separados; a nuvem não alcança o endereço localhost do seu computador.
+**Resultado esperado:** os programas válidos exibem a saída; erros são apresentados no console; requisições sem sessão são recusadas. A instância pública pode estar indisponível ou em fila, então registre falhas temporárias separadamente de erros do código.
 
 ## Fase 5 — Conteúdo e progressão
 
@@ -83,7 +81,6 @@ Ainda não liberada. Portfólio, projetos colaborativos, equipes, rankings e par
 ## Registro de resultado
 
 Ao testar, anote para cada item:
-
 - **Passou:** comportamento igual ao resultado esperado.
 - **Falhou:** comportamento diferente; registre o que aconteceu e a tela.
 - **Bloqueado:** depende de uma etapa anterior ainda não concluída.
