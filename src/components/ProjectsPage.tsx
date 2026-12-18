@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Code2, Plus, Save, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -67,4 +68,4 @@ export default function ProjectsPage({ userId }: { userId: string }) {
     </div>
   </div>;
 }
-const fieldStyle: React.CSSProperties = { display:"block",width:"100%",marginTop:6,padding:"10px 12px",borderRadius:8,border:"1px solid #303950",background:"#0b101c",color:"#edf0ff",font:"inherit",fontSize:12 };
+const fieldStyle: CSSProperties = { display:"block",width:"100%",marginTop:6,padding:"10px 12px",borderRadius:8,border:"1px solid #303950",background:"#0b101c",color:"#edf0ff",font:"inherit",fontSize:12 };
