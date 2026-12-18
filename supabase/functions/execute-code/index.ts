@@ -37,6 +37,17 @@ Deno.serve(async (req: Request) => {
     return json({ error: "O corpo da solicitação precisa ser JSON válido." }, 400);
   }
 
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceRoleKey) return json({ error: "Controle de uso do executor não está configurado." }, 503);
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: withinQuota, error: quotaError } = await admin.rpc("consume_code_execution_quota", {
+    p_user_id: user.id,
+  });
+  if (quotaError) return json({ error: "Não foi possível validar o limite de execuções." }, 503);
+  if (!withinQuota) return json({ error: "Você atingiu o limite de 10 execuções por minuto. Aguarde um pouco e tente novamente." }, 429);
+
   const languages = {
     javascript: { aliases: ["javascript", "js", "node"], filename: "main.js" },
     python: { aliases: ["python", "py"], filename: "main.py" },
