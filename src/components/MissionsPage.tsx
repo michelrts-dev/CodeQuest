@@ -56,6 +56,42 @@ const challenges: Challenge[] = [
     ],
     explanation: "std::cout é o fluxo de saída padrão da biblioteca iostream.",
   },
+  {
+    id: "js-variable-01",
+    language: "JAVASCRIPT",
+    title: "Variáveis que mudam",
+    prompt: "Qual palavra-chave declara uma variável que pode receber outro valor depois?",
+    options: [
+      { label: "const", value: "const" },
+      { label: "let", value: "let" },
+      { label: "return", value: "return" },
+    ],
+    explanation: "let declara uma variável cujo valor pode ser reatribuído.",
+  },
+  {
+    id: "py-variable-01",
+    language: "PYTHON",
+    title: "Guardando um valor",
+    prompt: "Qual é a forma correta de atribuir o número 10 à variável pontos em Python?",
+    options: [
+      { label: "let pontos = 10", value: "let pontos = 10" },
+      { label: "pontos == 10", value: "pontos == 10" },
+      { label: "pontos = 10", value: "pontos = 10" },
+    ],
+    explanation: "Em Python, o operador = atribui o valor à variável. Não é necessário declarar o tipo antes.",
+  },
+  {
+    id: "cpp-variable-01",
+    language: "C++",
+    title: "Tipo inteiro",
+    prompt: "Qual tipo básico do C++ representa números inteiros?",
+    options: [
+      { label: "int", value: "int" },
+      { label: "string", value: "string" },
+      { label: "bool", value: "bool" },
+    ],
+    explanation: "int é um tipo inteiro usado para representar números sem parte decimal.",
+  },
 ];
 
 export default function MissionsPage({
