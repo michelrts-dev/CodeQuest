@@ -4,6 +4,7 @@ import { supabase } from "./lib/supabase";
 import AuthScreen from "./components/AuthScreen";
 import MissionsPage from "./components/MissionsPage";
 import EditorPage from "./components/EditorPage";
+import ProjectsPage from "./components/ProjectsPage";
 import type { ReactNode } from "react";
 import {
   Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
@@ -159,6 +160,8 @@ function AuthenticatedApp({ session }: { session: Session }) {
             <MissionsPage userId={session.user.id} totalXp={totalXp} onXpChange={setTotalXp} />
           ) : section === "Editor" ? (
             <EditorPage />
+          ) : section === "Projetos" ? (
+            <ProjectsPage userId={session.user.id} />
           ) : section === "Configurações" ? (
             <SettingsPage displayName={displayName} email={session.user.email ?? ""} onSave={saveDisplayName} onSignOut={signOut} />
           ) : (
