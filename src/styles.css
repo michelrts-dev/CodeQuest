@@ -122,3 +122,12 @@ button:focus-visible{outline:2px solid #a88cff;outline-offset:3px}
 .editor-preview p{margin:0;font-size:10px}
 .editor-safety-note{margin:12px 2px;color:#78849e;font-size:10px;line-height:1.7}
 @media(max-width:650px){.editor-toolbar{align-items:flex-start;flex-direction:column}.editor-toolbar-actions{width:100%}.editor-tool-button,.editor-run-button{flex:1}.editor-task-heading{align-items:flex-start;flex-direction:column}.editor-preview{flex-direction:column}.monaco-frame{min-height:330px}}
+
+ 
+/* Entrada padrão do editor */
+.editor-stdin{display:grid;gap:8px;padding:14px 15px;border-top:1px solid var(--line);background:#101827}
+.editor-stdin label{color:#8f9bb5;font:9px "DM Mono",monospace;letter-spacing:.8px}
+.editor-stdin textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:1px solid #303950;border-radius:7px;background:#0b101c;color:#e8eafa;font:11px/1.7 "DM Mono",monospace}
+.editor-stdin textarea::placeholder{color:#66728b}
+.editor-stdin textarea:focus-visible{outline:2px solid #a58aff;outline-offset:2px}
+.editor-stdin>span{color:#78849e;font-size:9px}
