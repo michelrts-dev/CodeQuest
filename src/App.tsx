@@ -123,8 +123,8 @@ function AuthenticatedApp({ session }: { session: Session }) {
         <div className="nav-label nav-label-spaced">SUA EVOLUÇÃO</div>
         <div className="side-stats">
           <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>{totalXp} XP</strong></div>
-          <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>3 dias</strong></div>
-          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>2 / 24</strong></div>
+          <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>0 dias</strong></div>
+          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>0 / 24</strong></div>
         </div>
 
         <div className="sidebar-bottom">
@@ -141,7 +141,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Abrir menu"><Menu size={21} /></button>
           <div className="breadcrumb"><span>CODEQUEST</span><ChevronRight size={14} /><strong>{section.toUpperCase()}</strong></div>
           <div className="topbar-actions">
-            <div className="top-pill"><Flame size={15} /><strong>3</strong><span>dias</span></div>
+            <div className="top-pill"><Flame size={15} /><strong>0</strong><span>dias</span></div>
             <div className="top-pill xp-pill"><Zap size={15} /><strong>{totalXp}</strong><span>XP</span></div>
             <button className="icon-button notification-button" aria-label="Notificações"><Activity size={18} /><i /></button>
             <div className="top-avatar">{displayName.slice(0, 1).toUpperCase()}</div>
@@ -150,7 +150,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
         <div className="page-content">
           {selectedWorld ? (
-            <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} />
+            <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} onOpenMissions={() => openSection("Missões")} onOpenEditor={() => openSection("Editor")} />
           ) : section === "Visão geral" ? (
             <Dashboard xp={totalXp} level={level} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
           ) : section === "Mundos" ? (
@@ -185,7 +185,7 @@ function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; leve
           <h2>Desperte seu<br /><span>potencial</span> digital.</h2>
           <p>Todo grande desenvolvedor começou com uma primeira linha de código. Sua história começa no Núcleo da Programação.</p>
           <button className="primary-button" onClick={() => onOpenWorld(learningWorlds[0])}>Continuar jornada <ArrowRight size={17} /></button>
-          <div className="hero-meta"><span><BookOpen size={14} /> Lição 4 de 12</span><span><Gem size={14} /> +120 XP disponíveis</span></div>
+          <div className="hero-meta"><span><BookOpen size={14} /> 3 desafios iniciais</span><span><Gem size={14} /> +150 XP disponíveis</span></div>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="planet-ring ring-one" /><div className="planet-ring ring-two" />
@@ -198,9 +198,9 @@ function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; leve
 
       <section className="stats-grid">
         <StatCard icon={<Zap size={18} />} label="Experiência total" value={String(xp)} suffix="XP" note={`${xp % 100}/100 XP para o próximo nível`} tone="purple" />
-        <StatCard icon={<Flame size={18} />} label="Sequência atual" value="3" suffix="dias" note="Você está no ritmo!" tone="orange" />
-        <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="12" suffix="%" note="Sua evolução" tone="cyan" />
-        <StatCard icon={<Award size={18} />} label="Conquistas" value="2" suffix="/ 24" note="Mais para desbloquear" tone="gold" />
+        <StatCard icon={<Flame size={18} />} label="Sequência atual" value="0" suffix="dias" note="Começa após sua primeira atividade" tone="orange" />
+        <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="0" suffix="%" note="Indicador em desenvolvimento" tone="cyan" />
+        <StatCard icon={<Award size={18} />} label="Conquistas" value="0" suffix="/ 24" note="Sistema em desenvolvimento" tone="gold" />
       </section>
 
       <section className="section-heading"><div><div className="eyebrow">EXPLORE E APRENDA</div><h2>Seus mundos</h2><p>Cada mundo é uma nova habilidade para desbloquear.</p></div><button className="text-button" onClick={() => onOpenSection("Mundos")}>Ver todos <ArrowRight size={16} /></button></section>
@@ -209,7 +209,7 @@ function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; leve
       </section>
 
       <section className="bottom-grid">
-        <div className="panel mission-panel"><div className="panel-heading"><div><span className="panel-kicker">OBJETIVO DO DIA</span><h3>Pequenos passos, grandes códigos.</h3></div><div className="panel-icon"><Rocket size={19} /></div></div><p>Complete uma atividade para manter sua sequência e fortalecer sua lógica.</p><div className="daily-progress"><div><span>Progresso diário</span><strong>0/1</strong></div><div className="progress-track"><span style={{ width: "0%" }} /></div></div><button className="secondary-button" onClick={() => onOpenSection("Missões")}>Ver missões <ArrowRight size={15} /></button></div>
+        <div className="panel mission-panel"><div className="panel-heading"><div><span className="panel-kicker">OBJETIVO DO DIA</span><h3>Pequenos passos, grandes códigos.</h3></div><div className="panel-icon"><Rocket size={19} /></div></div><p>Complete uma atividade para manter sua sequência e fortalecer sua lógica.</p><button className="secondary-button" onClick={() => onOpenSection("Missões")}>Ver missões <ArrowRight size={15} /></button></div>
         <div className="panel community-panel"><div className="community-icon"><Globe2 size={22} /></div><span className="panel-kicker">UM UNIVERSO COMPARTILHADO</span><h3>Aprenda em equipe.</h3><p>Em breve, explore desafios com outros jogadores, participe de equipes e compartilhe seus projetos.</p><div className="community-footer"><div className="mini-avatars"><span>M</span><span>+</span><span>+</span></div><span>Multiplayer em desenvolvimento</span></div></div>
       </section>
       <footer className="page-footer"><span>CODEQUEST © 2026</span><span>CONSTRUA. APRENDA. EVOLUA.</span></footer>
@@ -234,9 +234,9 @@ function WorldsPage({ onOpenWorld }: { onOpenWorld: (world: LearningWorld) => vo
   return <><div className="page-title-block"><div className="eyebrow"><Compass size={14} /> MAPA DA JORNADA</div><h1>Seus mundos<span className="title-dot">.</span></h1><p>Oito territórios. Novas habilidades. Uma jornada de evolução.</p></div><div className="world-grid all-worlds">{learningWorlds.map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}</div></>;
 }
 
-function WorldDetail({ world, onBack }: { world: LearningWorld; onBack: () => void }) {
+function WorldDetail({ world, onBack, onOpenMissions, onOpenEditor }: { world: LearningWorld; onBack: () => void; onOpenMissions: () => void; onOpenEditor: () => void }) {
   const locked = world.status === "locked";
-  return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.lessons} lições planejadas</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked && <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div>}</div></div>;
+  return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : world.id === 1 ? "Este mundo está disponível para testes. A primeira versão oferece três desafios introdutórios e um editor para praticar JavaScript, Python e C++." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.id === 1 ? "3 desafios iniciais disponíveis" : `${world.lessons} lições planejadas`}</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked ? <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div> : world.id === 1 ? <div className="detail-actions"><button className="primary-button" type="button" onClick={onOpenMissions}>Começar missões <ChevronRight size={15} /></button><button className="secondary-button" type="button" onClick={onOpenEditor}>Abrir editor <Code2 size={15} /></button></div> : null}</div></div>;
 }
 
 function SettingsPage({ displayName, email, onSave, onSignOut }: { displayName: string; email: string; onSave: (name: string) => Promise<void>; onSignOut: () => Promise<void> }) {
@@ -265,7 +265,7 @@ function SettingsPage({ displayName, email, onSave, onSignOut }: { displayName: 
     <div className="detail-page">
       <div className="page-title-block"><div className="eyebrow"><Settings2 size={14} /> PERSONALIZE SUA JORNADA</div><h1>Configurações<span className="title-dot">.</span></h1><p>Preferências básicas do seu perfil neste dispositivo.</p></div>
       <form className="panel" onSubmit={submit} style={{ maxWidth: 560 }}>
-        <div className="panel-kicker">PERFIL LOCAL</div><h3 style={{ margin: "8px 0 6px" }}>Nome de exibição</h3>
+        <div className="panel-kicker">PERFIL DA CONTA</div><h3 style={{ margin: "8px 0 6px" }}>Nome de exibição</h3>
         <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7 }}>Esse nome aparece na interface e fica vinculado à sua conta.</p>
         <label style={{ display: "block", color: "#aab4c9", fontSize: 10, marginTop: 16 }}>E-MAIL DA CONTA</label>
         <p style={{ color: "#edf0ff", fontSize: 12, margin: "6px 0 0" }}>{email}</p>
@@ -278,8 +278,8 @@ function SettingsPage({ displayName, email, onSave, onSignOut }: { displayName: 
         </div>
       </form>
       <div className="panel" style={{ maxWidth: 560, marginTop: 14 }}>
-        <div className="panel-kicker">PRIVACIDADE E DADOS</div><h3 style={{ margin: "8px 0 6px" }}>Armazenamento local</h3>
-        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7, marginBottom: 0 }}>Seu perfil fica armazenado no banco de dados do CodeQuest e protegido por políticas que limitam o acesso à própria conta.</p>
+        <div className="panel-kicker">PRIVACIDADE E DADOS</div><h3 style={{ margin: "8px 0 6px" }}>Dados da conta</h3>
+        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7, marginBottom: 0 }}>Seu perfil fica salvo no banco de dados do CodeQuest e protegido por políticas que limitam o acesso à sua própria conta.</p>
         <button className="secondary-button" type="button" onClick={() => void onSignOut()}>Sair da conta</button>
       </div>
     </div>
