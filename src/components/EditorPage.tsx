@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { executeJavaScriptSandbox } from "../lib/javascript-sandbox";
+import { executeCode } from "../lib/code-runner";
 import Editor from "@monaco-editor/react";
 import { BookOpen, Check, ChevronDown, Code2, Eye, EyeOff, Lightbulb, Play, RotateCcw, Terminal } from "lucide-react";
 
@@ -58,7 +58,7 @@ export default function EditorPage() {
   });
   const [showHint, setShowHint] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
-  const [consoleMessage, setConsoleMessage] = useState("Selecione JavaScript para executar no ambiente isolado. Python e C++ aguardam a integração do executor correspondente.");
+  const [consoleMessage, setConsoleMessage] = useState("Escolha uma linguagem e execute seu código pelo serviço isolado do CodeQuest.");
   const [checked, setChecked] = useState(false);
   const [running, setRunning] = useState(false);
 
@@ -82,15 +82,24 @@ export default function EditorPage() {
   };
 
   const runCode = async () => {
-    if (language !== "javascript" || running) return;
+    if (running) return;
     setRunning(true);
     setChecked(false);
-    setConsoleMessage("Executando JavaScript em ambiente isolado...");
+    setConsoleMessage(`Executando ${exercise.name} no ambiente isolado...`);
     try {
-      const output = await executeJavaScriptSandbox(code.javascript);
-      setConsoleMessage(output.length ? output.join("\n") : "Programa finalizado sem saída.");
-    } catch {
-      setConsoleMessage("Não foi possível iniciar o ambiente isolado. Tente novamente.");
+      const result = await executeCode(language, code[language]);
+      const compileOutput = result.compile?.output?.trim();
+      const runOutput = result.run.output?.trim();
+      const output = [compileOutput, runOutput].filter(Boolean).join("\n");
+      if (result.run.signal) {
+        setConsoleMessage(output ? `${output}\nProcesso interrompido: ${result.run.signal}` : `Processo interrompido: ${result.run.signal}`);
+      } else if (result.run.code !== 0 && !output) {
+        setConsoleMessage(`Programa finalizado com código ${result.run.code ?? "desconhecido"}.`);
+      } else {
+        setConsoleMessage(output || "Programa finalizado sem saída.");
+      }
+    } catch (error) {
+      setConsoleMessage(error instanceof Error ? error.message : "Não foi possível executar o código. Tente novamente.");
     } finally {
       setRunning(false);
     }
@@ -124,7 +133,7 @@ export default function EditorPage() {
             <button type="button" className="editor-tool-button" onClick={() => setShowHint((value) => !value)}>
               {showHint ? <EyeOff size={14} /> : <Lightbulb size={14} />}{showHint ? "Ocultar dica" : "Ver dica"}
             </button>
-            <button type="button" className="editor-run-button" onClick={() => void runCode()} disabled={language !== "javascript" || running} title={language === "javascript" ? "Executar em ambiente isolado" : "A execução de Python e C++ será conectada ao executor isolado na próxima etapa"}><Play size={14} /> {running ? "Executando..." : "Executar"}</button>
+            <button type="button" className="editor-run-button" onClick={() => void runCode()} disabled={running}><Play size={14} /> {running ? "Executando..." : "Executar"}</button>
           </div>
         </div>
 
@@ -184,7 +193,7 @@ export default function EditorPage() {
           <p>A pré-visualização web será conectada aos desafios de HTML, CSS e JavaScript em uma etapa posterior.</p>
         </section>
       </section>
-      <p className="editor-safety-note">JavaScript roda em um iframe isolado, sem acesso à origem principal e com bloqueio de rede e limite de tempo. Python e C++ permanecerão indisponíveis até a integração de um executor isolado próprio. Nenhum código é executado no banco de dados.</p>
+      <p className="editor-safety-note">O editor envia o código ao gateway autenticado do CodeQuest. O gateway só executará programas quando o serviço externo de sandbox estiver configurado, com limites de tempo e memória. Nenhum código é executado no banco de dados.</p>
     </div>
   );
 }
