@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Code2, Plus, Save, Trash2 } from "lucide-react";
+import { Code2, Play, Plus, Save, Terminal, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { executeCode } from "../lib/code-runner";
 
 type Project = { id: string; name: string; language: "javascript" | "python" | "cpp"; code: string; updated_at: string };
 const starters = { javascript: "// Seu projeto JavaScript\n", python: "# Seu projeto Python\n", cpp: "#include <iostream>\n\nint main() {\n    return 0;\n}\n" };
@@ -16,6 +17,9 @@ export default function ProjectsPage({ userId }: { userId: string }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [stdin, setStdin] = useState("");
+  const [output, setOutput] = useState("A saída da execução aparecerá aqui.");
 
   const load = async () => {
     setLoading(true);
@@ -32,7 +36,23 @@ export default function ProjectsPage({ userId }: { userId: string }) {
   const newProject = () => {
     setSelected(null); setName("Meu projeto"); setLanguage("javascript"); setCode(starters.javascript); setMessage("Novo projeto. Salve para adicioná-lo à sua conta."); setConfirmDelete(false);
   };
-  const save = async () => {
+  const run = async () => {
+    if (running || !code.trim()) return;
+    setRunning(true);
+    setOutput("Executando no ambiente isolado...");
+    try {
+      const result = await executeCode(language, code, stdin);
+      const compileOutput = result.compile?.output?.trim();
+      const runOutput = result.run.output?.trim();
+      const combined = [compileOutput, runOutput].filter(Boolean).join("\\n");
+      setOutput(result.run.signal ? `${combined}${combined ? "\\n" : ""}Processo interrompido: ${result.run.signal}` : combined || (result.run.code === 0 ? "Programa finalizado sem saída." : `Programa finalizado com código ${result.run.code ?? "desconhecido"}.`));
+    } catch (error) {
+      setOutput(error instanceof Error ? error.message : "Não foi possível executar o código.");
+    } finally {
+      setRunning(false);
+    }
+  };
+n  const save = async () => {
     const cleanName = name.trim();
     if (!cleanName || cleanName.length > 60 || code.length > 20000) {
       setMessage("Informe um nome de até 60 caracteres e código de até 20.000 caracteres."); return;
@@ -64,9 +84,11 @@ export default function ProjectsPage({ userId }: { userId: string }) {
         <label>Linguagem<select value={language} onChange={e=>setLanguage(e.target.value as Project["language"])} style={fieldStyle}><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select></label>
       </div>
       <label style={{display:"block",marginTop:14}}>Código<textarea value={code} onChange={e=>setCode(e.target.value)} maxLength={20000} rows={14} spellCheck={false} style={{...fieldStyle,fontFamily:"monospace",resize:"vertical"}}/></label>
-      <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12}}><button className="primary-button" type="button" disabled={saving} onClick={()=>void save()}><Save size={15}/>{saving?"Salvando...":"Salvar projeto"}</button>{selected&&!confirmDelete&&<button className="secondary-button" type="button" onClick={()=>setConfirmDelete(true)}><Trash2 size={15}/> Excluir</button>}{selected&&confirmDelete&&<><span role="status">Excluir este projeto permanentemente?</span><button className="secondary-button" type="button" onClick={()=>setConfirmDelete(false)}>Cancelar</button><button className="secondary-button" type="button" onClick={()=>void remove()}>Confirmar exclusão</button></>}</div>
+      <label style={{display:"block",marginTop:12}}>Entrada padrão (stdin)<textarea value={stdin} onChange={e=>setStdin(e.target.value)} maxLength={4000} rows={3} placeholder="Dados que o programa deve ler" style={{...fieldStyle,fontFamily:"monospace",resize:"vertical"}}/></label>
+      <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12}}><button className="primary-button" type="button" disabled={running} onClick={()=>void run()}><Play size={15}/>{running?"Executando...":"Executar código"}</button><button className="primary-button" type="button" disabled={saving} onClick={()=>void save()}><Save size={15}/>{saving?"Salvando...":"Salvar projeto"}</button>{selected&&!confirmDelete&&<button className="secondary-button" type="button" onClick={()=>setConfirmDelete(true)}><Trash2 size={15}/> Excluir</button>}{selected&&confirmDelete&&<><span role="status">Excluir este projeto permanentemente?</span><button className="secondary-button" type="button" onClick={()=>setConfirmDelete(false)}>Cancelar</button><button className="secondary-button" type="button" onClick={()=>void remove()}>Confirmar exclusão</button></>}</div>
+      <section aria-label="Saída do programa" style={{marginTop:16,padding:14,borderRadius:9,background:"#090e18",border:"1px solid #303950"}}><div style={{display:"flex",alignItems:"center",gap:8,fontSize:11,color:"#aab5cc"}}><Terminal size={14}/> CONSOLE / SAÍDA</div><pre role="status" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",fontSize:12,lineHeight:1.6,color:"#dce4f5",fontFamily:"monospace",margin:"12px 0 0"}}>{output}</pre></section>
       {message&&<p role="status" style={{marginTop:12}}>{message}</p>}
-      <p style={{fontSize:11,color:"#929db4"}}>Até 20.000 caracteres por projeto. Os projetos são privados e vinculados à sua conta.</p>
+      <p style={{fontSize:11,color:"#929db4"}}>Até 20.000 caracteres por projeto. Os projetos são privados e vinculados à sua conta. A execução envia o código ao serviço externo de sandbox; não inclua senhas, tokens ou dados pessoais.</p>
     </div>
   </div>;
 }
