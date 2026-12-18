@@ -208,7 +208,7 @@ export default function EditorPage() {
           <p>A pré-visualização web será conectada aos desafios de HTML, CSS e JavaScript em uma etapa posterior.</p>
         </section>
       </section>
-      <p className="editor-safety-note">O editor envia o código ao gateway autenticado do CodeQuest. O gateway só executará programas quando o serviço externo de sandbox estiver configurado, com limites de tempo e memória. Nenhum código é executado no banco de dados.</p>
+      <p className="editor-safety-note">O código é enviado ao Supabase e encaminhado ao serviço externo Judge0 para execução isolada. Não inclua senhas, tokens, dados pessoais ou código privado. O serviço público pode ficar indisponível ou apresentar fila.</p>
     </div>
   );
 }
