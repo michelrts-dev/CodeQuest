@@ -13,7 +13,6 @@ type Exercise = {
   instructions: string[];
   starter: string;
   hint: string;
-  expected: string;
 };
 
 const exercises: Exercise[] = [
@@ -22,30 +21,27 @@ const exercises: Exercise[] = [
     name: "JavaScript",
     title: "Sua primeira mensagem",
     description: "Faça o programa exibir uma mensagem no console.",
-    instructions: ["Use console.log() para exibir o texto CodeQuest iniciado!.", "Mantenha a mensagem exatamente como foi solicitada."],
+    instructions: ["Use console.log() para exibir uma mensagem de sua escolha."],
     starter: "// Sua primeira linha de código\n",
     hint: `Em JavaScript, console.log("texto") envia uma mensagem ao console.`,
-    expected: "console.log(\"CodeQuest iniciado!\");",
   },
   {
     id: "python",
     name: "Python",
     title: "Saída de texto",
     description: "Escreva um programa que mostre uma mensagem na saída.",
-    instructions: ["Use a função print().", "Exiba exatamente: CodeQuest iniciado!"],
+    instructions: ["Use a função print() para exibir uma mensagem de sua escolha."],
     starter: "# Seu primeiro programa em Python\n",
     hint: "A função print() recebe o texto que você deseja exibir.",
-    expected: "print(\"CodeQuest iniciado!\")",
   },
   {
     id: "cpp",
     name: "C++",
     title: "Mensagem no terminal",
     description: "Prepare um programa C++ que envie uma mensagem à saída padrão.",
-    instructions: ["Inclua a biblioteca iostream.", "Implemente a função main().", "Use std::cout para exibir CodeQuest iniciado!."],
+    instructions: ["Inclua a biblioteca iostream.", "Implemente a função main().", "Use std::cout para exibir uma mensagem de sua escolha."],
     starter: "#include <iostream>\n\nint main() {\n    // Escreva seu código aqui\n    return 0;\n}\n",
-    hint: "Use #include <iostream> e std::cout << \"CodeQuest iniciado!\" << std::endl; dentro de main().",
-    expected: "std::cout << \"CodeQuest iniciado!\"",
+    hint: "Use #include <iostream> e std::cout << \"Sua mensagem\" << std::endl; dentro de main().",
   },
 ];
 
@@ -64,7 +60,14 @@ export default function EditorPage() {
   const [stdin, setStdin] = useState("");
 
   const exercise = exercises.find((item) => item.id === language)!;
-  const isStructureReady = code[language].includes(exercise.expected);
+  const currentCode = code[language];
+  const isStructureReady = language === "javascript"
+    ? /\\bconsole\\s*\\.\\s*log\\s*\\(/.test(currentCode)
+    : language === "python"
+      ? /\\bprint\\s*\\(/.test(currentCode)
+      : /#\\s*include\\s*<iostream>/.test(currentCode)
+        && /\\bint\\s+main\\s*\\(/.test(currentCode)
+        && /\\b(?:std\\s*::\\s*)?cout\\s*<</.test(currentCode);
 
   const changeLanguage = (next: Language) => {
     setLanguage(next);
@@ -77,8 +80,8 @@ export default function EditorPage() {
     setChecked(true);
     setConsoleMessage(
       isStructureReady
-        ? "Trecho esperado encontrado. Isso é apenas uma verificação estrutural, não uma execução do programa."
-        : "O trecho esperado ainda não foi encontrado. Revise as instruções e a dica."
+        ? "Estrutura básica encontrada. Isso é apenas uma verificação estrutural, não uma execução do programa."
+        : "Ainda faltam elementos da estrutura solicitada. Revise as instruções e a dica."
     );
   };
 
@@ -195,7 +198,7 @@ export default function EditorPage() {
 
         <div className="editor-actions-row">
           <button type="button" className="secondary-button" onClick={checkStructure}><Check size={14} /> Verificar estrutura</button>
-          {checked && <span className={isStructureReady ? "editor-check-success" : "editor-check-error"} role="status">{isStructureReady ? "Trecho esperado localizado" : "Ainda falta o trecho esperado"}</span>}
+          {checked && <span className={isStructureReady ? "editor-check-success" : "editor-check-error"} role="status">{isStructureReady ? "Estrutura básica localizada" : "Ainda falta parte da estrutura"}</span>}
         </div>
 
         <section className="editor-console">
