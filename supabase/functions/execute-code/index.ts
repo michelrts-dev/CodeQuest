@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
     cpp: { aliases: ["c++", "cpp"], filename: "main.cpp" },
   } as const;
 
-  if (typeof body.language !== "string" || !(body.language in languages)) {
+  if (typeof body.language !== "string" || !Object.hasOwn(languages, body.language)) {
     return json({ error: "Linguagem não suportada." }, 400);
   }
   if (typeof body.code !== "string" || body.code.length === 0 || body.code.length > 20000) {
