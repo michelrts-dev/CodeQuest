@@ -1,7 +1,8 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
-  Code2, Compass, Crown, Flame, Gamepad2, Gem, Globe2, GraduationCap,
+  Code2, Compass, Crown, Flame, Gamepad2, Gem, Globe2,
   LayoutDashboard, LockKeyhole, Menu, Rocket, Settings2, ShieldCheck,
   Sparkles, Swords, Trophy, Users, X, Zap,
 } from "lucide-react";
@@ -143,7 +144,7 @@ function Dashboard({ onOpenWorld, onOpenSection }: { onOpenWorld: (world: Learni
   );
 }
 
-function StatCard({ icon, label, value, suffix, note, tone }: { icon: React.ReactNode; label: string; value: string; suffix: string; note: string; tone: string }) {
+function StatCard({ icon, label, value, suffix, note, tone }: { icon: ReactNode; label: string; value: string; suffix: string; note: string; tone: string }) {
   return <div className="stat-card"><div className={`stat-card-icon ${tone}`}>{icon}</div><span className="stat-label">{label}</span><div className="stat-value">{value}<small>{suffix}</small></div><span className="stat-note">{note}</span></div>;
 }
 
