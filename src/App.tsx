@@ -88,7 +88,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
     supabase.from("challenge_completions").select("challenge_id", { count: "exact", head: true }).eq("user_id", session.user.id)
       .then(({ count, error }) => { if (active && !error) setCompletedChallenges(count ?? 0); });
     return () => { active = false; };
-  }, [session.user.id]);
+  }, [session.user.id, section]);
 
   const saveDisplayName = async (name: string) => {
     const normalized = name.trim().slice(0, 20) || "Novato";
