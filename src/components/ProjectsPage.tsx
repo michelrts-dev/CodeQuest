@@ -23,10 +23,16 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.from("projects").select("id,name,language,code,updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
-    if (error) setMessage("Não foi possível carregar seus projetos.");
-    else setProjects((data ?? []) as Project[]);
-    setLoading(false);
+    try {
+      const { data, error } = await supabase.from("projects").select("id,name,language,code,updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
+      if (error) throw error;
+      setProjects((data ?? []) as Project[]);
+    } catch (error) {
+      console.error("Erro ao carregar projetos:", error);
+      setMessage("Não foi possível carregar seus projetos. Verifique sua conexão e tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   };
   useEffect(() => { void load(); }, [userId]);
 
@@ -57,21 +63,38 @@ export default function ProjectsPage({ userId }: { userId: string }) {
     if (!cleanName || cleanName.length > 60 || code.length > 20000) {
       setMessage("Informe um nome de até 60 caracteres e código de até 20.000 caracteres."); return;
     }
-    setSaving(true); setMessage("");
-    const payload = { name: cleanName, language, code, updated_at: new Date().toISOString() };
-    const result = selected
-      ? await supabase.from("projects").update(payload).eq("id", selected).eq("user_id", userId).select("id").maybeSingle()
-      : await supabase.from("projects").insert({ ...payload, user_id: userId }).select("id").single();
-    if (result.error || !result.data) setMessage("Não foi possível salvar. Tente novamente.");
-    else { setSelected(result.data.id); setMessage("Projeto salvo na sua conta."); await load(); }
-    setSaving(false);
+    setSaving(true);
+    setMessage("");
+    try {
+      const payload = { name: cleanName, language, code, updated_at: new Date().toISOString() };
+      const result = selected
+        ? await supabase.from("projects").update(payload).eq("id", selected).eq("user_id", userId).select("id").maybeSingle()
+        : await supabase.from("projects").insert({ ...payload, user_id: userId }).select("id").single();
+      if (result.error || !result.data) throw result.error ?? new Error("Projeto não encontrado.");
+      setSelected(result.data.id);
+      setMessage("Projeto salvo na sua conta.");
+      await load();
+    } catch (error) {
+      console.error("Erro ao salvar projeto:", error);
+      setMessage("Não foi possível salvar o projeto. Verifique sua conexão e tente novamente.");
+    } finally {
+      setSaving(false);
+    }
   };
   const remove = async () => {
     if (!selected) return;
-    const { error } = await supabase.from("projects").delete().eq("id", selected).eq("user_id", userId);
-    if (error) setMessage("Não foi possível excluir o projeto.");
-    else { setProjects((items) => items.filter((item) => item.id !== selected)); newProject(); setMessage("Projeto excluído."); }
-    setConfirmDelete(false);
+    try {
+      const { error } = await supabase.from("projects").delete().eq("id", selected).eq("user_id", userId);
+      if (error) throw error;
+      setProjects((items) => items.filter((item) => item.id !== selected));
+      newProject();
+      setMessage("Projeto excluído.");
+    } catch (error) {
+      console.error("Erro ao excluir projeto:", error);
+      setMessage("Não foi possível excluir o projeto. Tente novamente.");
+    } finally {
+      setConfirmDelete(false);
+    }
   };
 
   return <div className="detail-page">
