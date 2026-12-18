@@ -42,3 +42,38 @@ button:focus-visible{outline:2px solid #a88cff;outline-offset:3px}
 .auth-message{color:#7ee0b9;background:#61d9aa14}
 .auth-footnote{margin:24px 0 0;text-align:center;color:#69758f;font-size:9px;line-height:1.6}
 @media(max-width:480px){.auth-card{padding:25px 20px}}
+
+
+.missions-page{max-width:900px}
+.progression-panel{padding:19px;border:1px solid #a58aff33;border-radius:12px;background:linear-gradient(115deg,#17152c,#111725);margin-bottom:16px}
+.progression-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.progression-top h2{font-size:19px;margin:6px 0 0}
+.progression-xp{display:flex;align-items:center;gap:7px;color:#c2aaff;font:600 12px "DM Mono",monospace}
+.progression-track{height:8px;border-radius:8px;background:#292d43;overflow:hidden}
+.progression-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8268ed,#5ce1e6);transition:width .3s}
+.progression-caption{display:flex;justify-content:space-between;margin-top:8px;color:#929db4;font:9px "DM Mono",monospace}
+.progression-count{margin-top:13px;color:#9ba6bd;font-size:10px}
+.challenge-list{display:grid;gap:13px}
+.challenge-card{padding:19px;border:1px solid var(--line);border-radius:12px;background:#101522}
+.challenge-card.challenge-completed{border-color:#61d9aa55}
+.challenge-card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.challenge-number,.challenge-language,.challenge-done{font:9px "DM Mono",monospace;letter-spacing:.8px}
+.challenge-number{color:#78839d}
+.challenge-language{color:#ad96ff}
+.challenge-done{display:flex;align-items:center;gap:5px;color:#70dcb2;margin-left:auto}
+.challenge-card h2{font-size:16px;margin:13px 0 6px}
+.challenge-card>p{color:#9aa5bc;font-size:11px;line-height:1.7;margin:0 0 15px}
+.challenge-options{display:flex;gap:8px;flex-wrap:wrap}
+.challenge-option{padding:9px 12px;border:1px solid #303950;border-radius:8px;background:#0b101c;color:#aeb8ce;font:11px "DM Mono",monospace;cursor:pointer}
+.challenge-option:hover:not(:disabled){border-color:#a58aff88;color:#eee}
+.challenge-option.selected{border-color:#a58aff;background:#9b7cff20;color:#d5c8ff}
+.challenge-option:disabled{cursor:default;opacity:.7}
+.challenge-feedback{padding:10px 12px;border-radius:8px;font-size:10px;line-height:1.7;margin:13px 0 0!important}
+.challenge-feedback.success{color:#83e3bd;background:#61d9aa12}
+.challenge-feedback.error{color:#ffaaaa;background:#ff777712}
+.challenge-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+.challenge-reward{display:flex;align-items:center;gap:6px;color:#c2aaff;font:10px "DM Mono",monospace}
+.challenge-card-footer .primary-button{padding:9px 12px;font-size:10px}
+.challenge-card-footer .primary-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.challenge-loading{display:flex;align-items:center;gap:8px;color:#929db4;font-size:10px;margin-top:14px}
+@media(max-width:480px){.challenge-card{padding:15px}.progression-panel{padding:15px}.challenge-card-footer{align-items:flex-start;flex-direction:column}.challenge-card-footer .primary-button{width:100%}}
