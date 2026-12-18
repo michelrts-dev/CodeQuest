@@ -141,7 +141,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
         <div className="sidebar-bottom">
           <div className="help-card"><CircleHelp size={17} /><div><strong>Precisa de ajuda?</strong><span>Consulte o guia da jornada.</span></div><ChevronRight size={16} /></div>
-          <button className="nav-item settings-button"><Settings2 size={18} /><span>Configurações</span></button>
+          <button className="nav-item settings-button" onClick={() => openSection("Configurações")}><Settings2 size={18} /><span>Configurações</span></button>
           <div className="sidebar-version">CODEQUEST <span>ALPHA 0.1</span></div>
         </div>
       </aside>
