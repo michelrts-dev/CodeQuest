@@ -45,7 +45,7 @@ export default function AuthScreen({
         if (authError) throw authError;
         if (!data.session) {
           setPendingConfirmation(true);
-          setMessage("Cadastro recebido. Se o endereço for válido, você receberá um e-mail para confirmar a conta antes de entrar.");
+          setMessage("Cadastro realizado! Agora abra sua caixa de entrada e clique no link de confirmação enviado pelo CodeQuest. Confira também Spam e Promoções. Você só poderá fazer login depois de confirmar o e-mail.");
         }
       } else if (mode === "login") {
         const { error: authError } = await supabase.auth.signInWithPassword({
@@ -134,6 +134,11 @@ export default function AuthScreen({
         <div className="eyebrow">SUA JORNADA COMEÇA AQUI</div>
         <h1 id="auth-title">{title}</h1>
         <p className="auth-description">{description}</p>
+        {mode === "signup" && (
+          <p className="auth-message" role="note">
+            <strong>Importante:</strong> depois de criar a conta, você precisará abrir o e-mail de confirmação e clicar no link enviado. Verifique também as pastas Spam e Promoções. Só será possível entrar após essa confirmação.
+          </p>
+        )}
         <form onSubmit={submit}>
           {mode !== "update-password" && (
             <>
