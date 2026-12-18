@@ -69,3 +69,7 @@ src/
 ## Status
 
 **Etapa 1 - Fundação:** em desenvolvimento.
+
+## Publicação web
+
+A versão web é compilada com Vite e publicada no GitHub Pages pelo workflow `Deploy CodeQuest to GitHub Pages`.
