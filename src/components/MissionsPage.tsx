@@ -93,47 +93,51 @@ export default function MissionsPage({
 
   const submitAnswer = async (challenge: Challenge) => {
     const answer = answers[challenge.id];
-    if (!answer || completed.has(challenge.id)) return;
+    if (!answer || completed.has(challenge.id) || submitting) return;
 
     setSubmitting(challenge.id);
     setFeedback((current) => ({ ...current, [challenge.id]: { text: "", success: false } }));
 
-    const { data, error } = await supabase.rpc("complete_challenge", {
-      p_challenge_id: challenge.id,
-      p_answer: answer,
-    });
+    try {
+      const { data, error } = await supabase.rpc("complete_challenge", {
+        p_challenge_id: challenge.id,
+        p_answer: answer,
+      });
 
-    if (error) {
+      if (error) throw error;
+      if (!data || typeof data !== "object" || !("success" in data)) {
+        throw new Error("Resposta inesperada do serviço de missões.");
+      }
+
+      const result = data as CompletionResult;
+      if (!result.success) {
+        setFeedback((current) => ({
+          ...current,
+          [challenge.id]: { text: "Ainda não é essa resposta. Revise o conteúdo e tente novamente.", success: false },
+        }));
+        return;
+      }
+
+      setCompleted((current) => new Set(current).add(challenge.id));
+      if (typeof result.total_xp === "number") onXpChange(result.total_xp);
       setFeedback((current) => ({
         ...current,
-        [challenge.id]: { text: "Não foi possível registrar sua resposta. Tente novamente.", success: false },
+        [challenge.id]: {
+          text: result.already_completed
+            ? "Este desafio já estava concluído na sua conta."
+            : `Resposta correta! +${result.xp_awarded ?? 0} XP. ${challenge.explanation}`,
+          success: true,
+        },
       }));
-      setSubmitting(null);
-      return;
-    }
-
-    const result = data as CompletionResult;
-    if (!result.success) {
+    } catch (error) {
+      console.error("Erro ao enviar resposta da missão:", error);
       setFeedback((current) => ({
         ...current,
-        [challenge.id]: { text: "Ainda não é essa resposta. Revise o conteúdo e tente novamente.", success: false },
+        [challenge.id]: { text: "Não foi possível registrar sua resposta. Verifique sua conexão e tente novamente.", success: false },
       }));
+    } finally {
       setSubmitting(null);
-      return;
     }
-
-    setCompleted((current) => new Set(current).add(challenge.id));
-    if (typeof result.total_xp === "number") onXpChange(result.total_xp);
-    setFeedback((current) => ({
-      ...current,
-      [challenge.id]: {
-        text: result.already_completed
-          ? "Este desafio já estava concluído na sua conta."
-          : `Resposta correta! +${result.xp_awarded ?? 0} XP. ${challenge.explanation}`,
-        success: true,
-      },
-    }));
-    setSubmitting(null);
   };
 
   const level = Math.floor(totalXp / 100) + 1;
