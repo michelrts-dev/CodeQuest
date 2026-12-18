@@ -170,11 +170,13 @@ export default function AuthScreen({
         )}
         {!recoveryMode && mode !== "update-password" && (
           <div className="auth-switch">
-            {mode === "login" ? "Ainda não tem uma conta?" : mode === "signup" ? "Já possui uma conta?" : "Lembrou sua senha?"}
-            <button type="button" onClick={() => changeMode(mode === "signup" ? "login" : "login")}>
-              {mode === "signup" ? "Fazer login" : "Voltar ao login"}
-            </button>
-            {mode === "login" && <button type="button" onClick={() => changeMode("signup")}>Criar conta</button>}
+            {mode === "signup" ? (
+              <>Já possui uma conta? <button type="button" onClick={() => changeMode("login")}>Fazer login</button></>
+            ) : mode === "recovery" ? (
+              <button type="button" onClick={() => changeMode("login")}>Voltar ao login</button>
+            ) : (
+              <>Ainda não tem uma conta? <button type="button" onClick={() => changeMode("signup")}>Criar conta</button></>
+            )}
           </div>
         )}
         <p className="auth-footnote">Sua conta protege seu progresso. Nunca compartilhe sua senha.</p>
