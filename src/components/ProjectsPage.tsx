@@ -44,15 +44,15 @@ export default function ProjectsPage({ userId }: { userId: string }) {
       const result = await executeCode(language, code, stdin);
       const compileOutput = result.compile?.output?.trim();
       const runOutput = result.run.output?.trim();
-      const combined = [compileOutput, runOutput].filter(Boolean).join("\\n");
-      setOutput(result.run.signal ? `${combined}${combined ? "\\n" : ""}Processo interrompido: ${result.run.signal}` : combined || (result.run.code === 0 ? "Programa finalizado sem saída." : `Programa finalizado com código ${result.run.code ?? "desconhecido"}.`));
+      const combined = [compileOutput, runOutput].filter(Boolean).join("\n");
+      setOutput(result.run.signal ? `${combined}${combined ? "\n" : ""}Processo interrompido: ${result.run.signal}` : combined || (result.run.code === 0 ? "Programa finalizado sem saída." : `Programa finalizado com código ${result.run.code ?? "desconhecido"}.`));
     } catch (error) {
       setOutput(error instanceof Error ? error.message : "Não foi possível executar o código.");
     } finally {
       setRunning(false);
     }
   };
-n  const save = async () => {
+  const save = async () => {
     const cleanName = name.trim();
     if (!cleanName || cleanName.length > 60 || code.length > 20000) {
       setMessage("Informe um nome de até 60 caracteres e código de até 20.000 caracteres."); return;
