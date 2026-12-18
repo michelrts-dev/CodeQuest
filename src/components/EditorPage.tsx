@@ -24,7 +24,7 @@ const exercises: Exercise[] = [
     description: "Faça o programa exibir uma mensagem no console.",
     instructions: ["Use console.log() para exibir o texto CodeQuest iniciado!.", "Mantenha a mensagem exatamente como foi solicitada."],
     starter: "// Sua primeira linha de código\n",
-    hint: "Em JavaScript, console.log("texto") envia uma mensagem ao console.",
+    hint: `Em JavaScript, console.log("texto") envia uma mensagem ao console.`,
     expected: "console.log(\"CodeQuest iniciado!\");",
   },
   {
