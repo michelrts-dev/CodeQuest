@@ -136,7 +136,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
         <div className="side-stats">
           <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>{totalXp} XP</strong></div>
           <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>0 dias</strong></div>
-          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>{completedChallenges} / 3</strong></div>
+          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Desafios concluídos</span><strong>{completedChallenges} / 3</strong></div>
         </div>
 
         <div className="sidebar-bottom">
