@@ -28,10 +28,13 @@ Este roteiro separa funcionalidades testáveis das que ainda dependem de infraes
 
 ## Fase 2 — Missões e XP
 
-Há três desafios iniciais:
+Há seis desafios iniciais: 
 - JavaScript: `console.log`
 - Python: `print`
 - C++: `cout`
+- JavaScript: `let` para declarar uma variável reatribuível
+- Python: `pontos = 10` para atribuir um valor
+- C++: `int` para representar números inteiros
 
 Para cada desafio:
 1. Selecione uma alternativa incorreta e envie. A missão deve continuar disponível.
@@ -40,7 +43,7 @@ Para cada desafio:
 4. Atualize a página e confira se a conclusão permanece.
 5. Tente enviar novamente. O desafio não deve conceder XP duplicado.
 
-**Resultado esperado:** cada desafio correto é registrado uma única vez na conta. Os três desafios somam até 150 XP.
+**Resultado esperado:** cada desafio correto é registrado uma única vez na conta. Os seis desafios somam até 300 XP.
 
 ## Fase 3 — Editor e entrada padrão
 
@@ -72,7 +75,7 @@ Teste:
 
 ## Fase 5 — Conteúdo e progressão
 
-A primeira trilha possui três missões de fundamentos (JavaScript, Python e C++). As respostas corretas são registradas por conta, concedem 50 XP cada e não podem ser contabilizadas duas vezes. O nível é calculado a cada 100 XP.
+A primeira trilha possui seis missões de fundamentos: saída de texto e variáveis em JavaScript, Python e C++.  As respostas corretas são registradas por conta, concedem 50 XP cada e não podem ser contabilizadas duas vezes. O primeiro mundo só fica completo após os seis desafios. O nível é calculado a cada 100 XP.
 
 Ainda faltam aulas completas, avaliação automática de código por missão, conquistas e desbloqueio progressivo dos oito mundos. Esses itens não devem ser considerados concluídos.
 
