@@ -136,7 +136,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
         <div className="side-stats">
           <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>{totalXp} XP</strong></div>
           <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>0 dias</strong></div>
-          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>0 / 24</strong></div>
+          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>{completedChallenges} / 3</strong></div>
         </div>
 
         <div className="sidebar-bottom">
@@ -214,7 +214,7 @@ function Dashboard({ xp, level, worlds, onOpenWorld, onOpenSection }: { xp: numb
         <StatCard icon={<Zap size={18} />} label="Experiência total" value={String(xp)} suffix="XP" note={`${xp % 100}/100 XP para o próximo nível`} tone="purple" />
         <StatCard icon={<Flame size={18} />} label="Sequência atual" value="0" suffix="dias" note="Começa após sua primeira atividade" tone="orange" />
         <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="0" suffix="%" note="Indicador em desenvolvimento" tone="cyan" />
-        <StatCard icon={<Award size={18} />} label="Conquistas" value="0" suffix="/ 24" note="Sistema em desenvolvimento" tone="gold" />
+        <StatCard icon={<Award size={18} />} label="Conquistas" value={String(completedChallenges)} suffix="/ 3" note="Conquistas dos desafios iniciais" tone="gold" />
       </section>
 
       <section className="section-heading"><div><div className="eyebrow">EXPLORE E APRENDA</div><h2>Seus mundos</h2><p>Cada mundo é uma nova habilidade para desbloquear.</p></div><button className="text-button" onClick={() => onOpenSection("Mundos")}>Ver todos <ArrowRight size={16} /></button></section>
