@@ -12,12 +12,12 @@ CodeQuest é uma plataforma educacional gamificada para ensinar lógica de progr
 - Três desafios introdutórios de múltipla escolha para JavaScript, Python e C++.
 - Registro de conclusão e XP no Supabase, com proteção contra recompensa duplicada.
 - Editor Monaco com seleção de linguagem, modelos iniciais, dicas, verificação estrutural, console e entrada padrão (stdin).
+- Gateway de execução em nuvem com autenticação, limite de uso e encaminhamento para Judge0.
 - Publicação web automática pelo GitHub Actions.
 
 ## O que ainda está em desenvolvimento
 
-- Executor isolado de código: o gateway está implantado, mas ainda depende de uma instância Piston própria e protegida.
-- Execução real de JavaScript, Python e C++.
+- Validação completa da execução real nas três linguagens e testes de carga/segurança.
 - Aulas completas e desbloqueio progressivo dos oito mundos.
 - Avaliação automática de exercícios de código.
 - Portfólio, projetos colaborativos e multiplayer.
@@ -38,34 +38,24 @@ CodeQuest é uma plataforma educacional gamificada para ensinar lógica de progr
 
 Acesse: https://michelrts-dev.github.io/CodeQuest/
 
-O roteiro de testes está em [docs/ROTEIRO_DE_TESTES.md](docs/ROTEIRO_DE_TESTES.md). Ele separa o que já pode ser testado do que depende do executor externo.
+O roteiro de testes está em [docs/ROTEIRO_DE_TESTES.md](docs/ROTEIRO_DE_TESTES.md). Ele separa o que já pode ser testado do que depende de validação do serviço externo.
 
-## Executar localmente
+## Sem instalação local
 
-Requisitos: Node.js 22 ou superior e npm.
+O site é hospedado no GitHub Pages. Cadastro, perfil e execução de código são processados por serviços hospedados. Você não precisa instalar Docker, Node.js ou compiladores para testar a versão publicada.
 
-```bash
-npm install
-npm run dev
-```
+## Execução de código
 
-Para verificar o build:
+O gateway do Supabase valida a sessão e limita as execuções antes de encaminhar o código ao Judge0. A configuração e os limites estão descritos em [docs/EXECUTOR_LOCAL.md](docs/EXECUTOR_LOCAL.md).
 
-```bash
-npm run build
-```
-
-## Executor local
-
-O gateway de execução não executa código no navegador nem no banco. A configuração do executor e os limites de segurança estão descritos em [docs/EXECUTOR_LOCAL.md](docs/EXECUTOR_LOCAL.md) e [supabase/README.md](supabase/README.md).
-
-**Importante:** uma instância Piston local no computador não pode ser chamada pela Edge Function hospedada na nuvem. Não exponha o serviço local à internet nem coloque chaves privadas no frontend.
+**Atenção:** o código enviado pelo editor é encaminhado a um serviço externo para execução. Não coloque senhas, tokens, dados pessoais ou código privado no editor. A instância pública é compartilhada e não oferece garantia de disponibilidade para produção.
 
 ## Tecnologias
 
 - React, TypeScript e Vite.
 - Monaco Editor.
 - Supabase Auth, PostgreSQL e Edge Functions.
+- Judge0 para execução remota isolada.
 - GitHub Pages e GitHub Actions.
 - Tauri planejado para o aplicativo Windows.
 
@@ -87,4 +77,4 @@ docs/
 
 ## Estado do projeto
 
-**Alpha 0.1:** autenticação, perfil, primeiros desafios e interface do editor disponíveis para testes. Execução real de código ainda bloqueada pela infraestrutura do executor.
+**Alpha 0.2:** autenticação, perfil, primeiros desafios, editor e gateway de execução em nuvem disponíveis para validação. A disponibilidade do serviço externo e o comportamento real das três linguagens ainda precisam ser testados na aplicação publicada.
