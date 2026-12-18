@@ -1,0 +1,173 @@
+import { useState } from "react";
+import Editor from "@monaco-editor/react";
+import { BookOpen, Check, ChevronDown, Code2, Eye, EyeOff, Lightbulb, Play, RotateCcw, Terminal } from "lucide-react";
+
+type Language = "javascript" | "python" | "cpp";
+
+type Exercise = {
+  id: Language;
+  name: string;
+  title: string;
+  description: string;
+  instructions: string[];
+  starter: string;
+  hint: string;
+  expected: string;
+};
+
+const exercises: Exercise[] = [
+  {
+    id: "javascript",
+    name: "JavaScript",
+    title: "Sua primeira mensagem",
+    description: "Faça o programa exibir uma mensagem no console.",
+    instructions: ["Use console.log() para exibir o texto CodeQuest iniciado!.", "Mantenha a mensagem exatamente como foi solicitada."],
+    starter: "// Sua primeira linha de código\n",
+    hint: "Em JavaScript, console.log("texto") envia uma mensagem ao console.",
+    expected: "console.log(\"CodeQuest iniciado!\");",
+  },
+  {
+    id: "python",
+    name: "Python",
+    title: "Saída de texto",
+    description: "Escreva um programa que mostre uma mensagem na saída.",
+    instructions: ["Use a função print().", "Exiba exatamente: CodeQuest iniciado!"],
+    starter: "# Seu primeiro programa em Python\n",
+    hint: "A função print() recebe o texto que você deseja exibir.",
+    expected: "print(\"CodeQuest iniciado!\")",
+  },
+  {
+    id: "cpp",
+    name: "C++",
+    title: "Mensagem no terminal",
+    description: "Prepare um programa C++ que envie uma mensagem à saída padrão.",
+    instructions: ["Inclua a biblioteca iostream.", "Implemente a função main().", "Use std::cout para exibir CodeQuest iniciado!."],
+    starter: "#include <iostream>\n\nint main() {\n    // Escreva seu código aqui\n    return 0;\n}\n",
+    hint: "Use #include <iostream> e std::cout << \"CodeQuest iniciado!\" << std::endl; dentro de main().",
+    expected: "std::cout << \"CodeQuest iniciado!\"",
+  },
+];
+
+export default function EditorPage() {
+  const [language, setLanguage] = useState<Language>("javascript");
+  const [code, setCode] = useState<Record<Language, string>>({
+    javascript: exercises[0].starter,
+    python: exercises[1].starter,
+    cpp: exercises[2].starter,
+  });
+  const [showHint, setShowHint] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
+  const [consoleMessage, setConsoleMessage] = useState("O ambiente de execução isolado será conectado em uma próxima etapa. Seu código ainda não é executado.");
+  const [checked, setChecked] = useState(false);
+
+  const exercise = exercises.find((item) => item.id === language)!;
+  const isStructureReady = code[language].includes(exercise.expected);
+
+  const changeLanguage = (next: Language) => {
+    setLanguage(next);
+    setShowHint(false);
+    setChecked(false);
+    setConsoleMessage("Linguagem alterada. O código desta linguagem foi preservado.");
+  };
+
+  const checkStructure = () => {
+    setChecked(true);
+    setConsoleMessage(
+      isStructureReady
+        ? "Trecho esperado encontrado. Isso é apenas uma verificação estrutural, não uma execução do programa."
+        : "O trecho esperado ainda não foi encontrado. Revise as instruções e a dica."
+    );
+  };
+
+  const resetCode = () => {
+    setCode((current) => ({ ...current, [language]: exercise.starter }));
+    setChecked(false);
+    setConsoleMessage("Código restaurado ao modelo inicial.");
+  };
+
+  return (
+    <div className="editor-page">
+      <div className="page-title-block editor-title">
+        <div className="eyebrow"><Code2 size={14} /> AMBIENTE DE DESENVOLVIMENTO</div>
+        <h1>Editor de código<span className="title-dot">.</span></h1>
+        <p>Pratique JavaScript, Python e C++ em um espaço feito para aprender.</p>
+      </div>
+
+      <section className="editor-workspace">
+        <div className="editor-toolbar">
+          <label className="editor-language">
+            <span>LINGUAGEM</span>
+            <select value={language} onChange={(event) => changeLanguage(event.target.value as Language)}>
+              {exercises.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <ChevronDown size={14} />
+          </label>
+          <div className="editor-toolbar-actions">
+            <button type="button" className="editor-tool-button" onClick={resetCode}><RotateCcw size={14} /> Restaurar</button>
+            <button type="button" className="editor-tool-button" onClick={() => setShowHint((value) => !value)}>
+              {showHint ? <EyeOff size={14} /> : <Lightbulb size={14} />}{showHint ? "Ocultar dica" : "Ver dica"}
+            </button>
+            <button type="button" className="editor-run-button" disabled title="A execução isolada ainda está em desenvolvimento"><Play size={14} /> Executar</button>
+          </div>
+        </div>
+
+        <div className="editor-task">
+          <div className="editor-task-heading">
+            <div><span className="panel-kicker">DESAFIO INICIAL</span><h2>{exercise.title}</h2></div>
+            <button type="button" className="editor-collapse" onClick={() => setShowInstructions((value) => !value)} aria-expanded={showInstructions}>
+              <BookOpen size={15} /> {showInstructions ? "Ocultar instruções" : "Ver instruções"}
+            </button>
+          </div>
+          <p>{exercise.description}</p>
+          {showInstructions && <ul>{exercise.instructions.map((instruction) => <li key={instruction}>{instruction}</li>)}</ul>}
+          {showHint && <div className="editor-hint"><Lightbulb size={16} /><span>{exercise.hint}</span></div>}
+        </div>
+
+        <div className="editor-code-heading"><span><Code2 size={15} /> {exercise.name.toLowerCase() === "c++" ? "main.cpp" : exercise.id === "python" ? "main.py" : "main.js"}</span><span>MONACO EDITOR</span></div>
+        <div className="monaco-frame">
+          <Editor
+            height="390px"
+            language={language}
+            theme="vs-dark"
+            value={code[language]}
+            onChange={(value) => {
+              setCode((current) => ({ ...current, [language]: value ?? "" }));
+              setChecked(false);
+            }}
+            options={{
+              minimap: { enabled: false },
+              fontSize: 14,
+              fontFamily: "'DM Mono', monospace",
+              lineNumbers: "on",
+              roundedSelection: false,
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              tabSize: 4,
+              wordWrap: "on",
+              padding: { top: 16, bottom: 16 },
+              suggestOnTriggerCharacters: true,
+              quickSuggestions: true,
+              accessibilitySupport: "auto",
+            }}
+          />
+        </div>
+
+        <div className="editor-actions-row">
+          <button type="button" className="secondary-button" onClick={checkStructure}><Check size={14} /> Verificar estrutura</button>
+          {checked && <span className={isStructureReady ? "editor-check-success" : "editor-check-error"} role="status">{isStructureReady ? "Trecho esperado localizado" : "Ainda falta o trecho esperado"}</span>}
+        </div>
+
+        <section className="editor-console">
+          <div className="editor-console-heading"><span><Terminal size={15} /> CONSOLE / SAÍDA</span><button type="button" onClick={() => setConsoleMessage("Console limpo.")}>Limpar console</button></div>
+          <p role="status">{consoleMessage}</p>
+        </section>
+
+        <section className="editor-preview">
+          <div><Eye size={16} /><strong>Pré-visualização</strong></div>
+          <p>O painel de pré-visualização será ativado quando os desafios web e o executor seguro estiverem integrados.</p>
+        </section>
+      </section>
+      <p className="editor-safety-note">Por segurança, o botão Executar permanece desativado até a integração de um serviço isolado para executar código. Não executamos código de usuários diretamente no navegador ou no banco de dados.</p>
+    </div>
+  );
+}
