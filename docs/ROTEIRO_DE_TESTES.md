@@ -72,11 +72,23 @@ Teste:
 
 ## Fase 5 — Conteúdo e progressão
 
-Ainda não liberada. Depende da implementação de aulas completas, avaliação de código e regras de desbloqueio dos mundos.
+A primeira trilha possui três missões de fundamentos (JavaScript, Python e C++). As respostas corretas são registradas por conta, concedem 50 XP cada e não podem ser contabilizadas duas vezes. O nível é calculado a cada 100 XP.
+
+Ainda faltam aulas completas, avaliação automática de código por missão, conquistas e desbloqueio progressivo dos oito mundos. Esses itens não devem ser considerados concluídos.
 
 ## Fase 6 — Projetos e multiplayer
 
-Ainda não liberada. Portfólio, projetos colaborativos, equipes, rankings e partidas multiplayer continuam planejados.
+**Projetos pessoais (primeira versão):**
+1. Abra Projetos e crie um projeto.
+2. Escolha JavaScript, Python ou C++.
+3. Edite o nome e o código e salve.
+4. Atualize a página e abra o projeto novamente.
+5. Exclua um projeto de teste.
+6. Confirme que outra conta não consegue visualizar seus projetos.
+
+**Resultado esperado:** projetos ficam salvos no Supabase, vinculados ao usuário autenticado e protegidos por RLS. Limite de 20.000 caracteres por código.
+
+Equipes, colaboração em tempo real, rankings e partidas multiplayer continuam planejados.
 
 ## Registro de resultado
 
