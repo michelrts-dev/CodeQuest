@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { learningWorlds, type LearningWorld } from "./data/worlds";
 
-type Section = "Visão geral" | "Mundos" | "Missões" | "Projetos" | "Comunidade";
+type Section = "Visão geral" | "Mundos" | "Missões" | "Projetos" | "Comunidade" | "Configurações";
 
 const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Visão geral", icon: LayoutDashboard },
@@ -16,12 +16,23 @@ const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Missões", icon: Swords },
   { label: "Projetos", icon: Code2 },
   { label: "Comunidade", icon: Users },
+  { label: "Configurações", icon: Settings2 },
 ];
 
 function App() {
   const [section, setSection] = useState<Section>("Visão geral");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedWorld, setSelectedWorld] = useState<LearningWorld | null>(null);
+  const [displayName, setDisplayName] = useState(() => {
+    try { return localStorage.getItem("codequest.displayName") || "Novato"; }
+    catch { return "Novato"; }
+  });
+
+  const saveDisplayName = (name: string) => {
+    const normalized = name.trim().slice(0, 20) || "Novato";
+    setDisplayName(normalized);
+    try { localStorage.setItem("codequest.displayName", normalized); } catch { /* armazenamento local indisponível */ }
+  };
 
   const openSection = (next: Section) => {
     setSection(next);
@@ -39,8 +50,8 @@ function App() {
         </div>
 
         <div className="profile-card">
-          <div className="avatar">M</div>
-          <div className="profile-copy"><strong>Novato</strong><span>Explorador • Nível 01</span></div>
+          <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
+          <div className="profile-copy"><strong>{displayName}</strong><span>Explorador • Nível 01</span></div>
           <span className="online-dot" />
         </div>
 
@@ -77,7 +88,7 @@ function App() {
             <div className="top-pill"><Flame size={15} /><strong>3</strong><span>dias</span></div>
             <div className="top-pill xp-pill"><Zap size={15} /><strong>340</strong><span>XP</span></div>
             <button className="icon-button notification-button" aria-label="Notificações"><Activity size={18} /><i /></button>
-            <div className="top-avatar">M</div>
+            <div className="top-avatar">{displayName.slice(0, 1).toUpperCase()}</div>
           </div>
         </header>
 
@@ -88,6 +99,8 @@ function App() {
             <Dashboard onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
           ) : section === "Mundos" ? (
             <WorldsPage onOpenWorld={setSelectedWorld} />
+          ) : section === "Configurações" ? (
+            <SettingsPage displayName={displayName} onSave={saveDisplayName} />
           ) : (
             <ComingSoon section={section} />
           )}
@@ -166,7 +179,39 @@ function WorldDetail({ world, onBack }: { world: LearningWorld; onBack: () => vo
   return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.lessons} lições planejadas</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked && <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div>}</div></div>;
 }
 
-function ComingSoon({ section }: { section: Exclude<Section, "Visão geral" | "Mundos"> }) {
+function SettingsPage({ displayName, onSave }: { displayName: string; onSave: (name: string) => void }) {
+  const [name, setName] = useState(displayName);
+  const [saved, setSaved] = useState(false);
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSave(name);
+    setName(name.trim().slice(0, 20) || "Novato");
+    setSaved(true);
+  };
+
+  return (
+    <div className="detail-page">
+      <div className="page-title-block"><div className="eyebrow"><Settings2 size={14} /> PERSONALIZE SUA JORNADA</div><h1>Configurações<span className="title-dot">.</span></h1><p>Preferências básicas do seu perfil neste dispositivo.</p></div>
+      <form className="panel" onSubmit={submit} style={{ maxWidth: 560 }}>
+        <div className="panel-kicker">PERFIL LOCAL</div><h3 style={{ margin: "8px 0 6px" }}>Nome de exibição</h3>
+        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7 }}>Esse nome aparece na interface. Não é uma conta e ainda não é sincronizado entre dispositivos.</p>
+        <label htmlFor="display-name" style={{ display: "block", color: "#aab4c9", fontSize: 10, margin: "18px 0 7px" }}>COMO QUER SER IDENTIFICADO?</label>
+        <input id="display-name" value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} maxLength={20} autoComplete="nickname" style={{ width: "100%", padding: "11px 12px", borderRadius: 8, border: "1px solid #303950", background: "#0b101c", color: "#edf0ff", font: "inherit", fontSize: 12 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14 }}>
+          <button className="primary-button" type="submit">Salvar perfil</button>
+          {saved && <span role="status" style={{ color: "#6fd9b0", fontSize: 10 }}>Preferência salva neste dispositivo.</span>}
+        </div>
+      </form>
+      <div className="panel" style={{ maxWidth: 560, marginTop: 14 }}>
+        <div className="panel-kicker">PRIVACIDADE E DADOS</div><h3 style={{ margin: "8px 0 6px" }}>Armazenamento local</h3>
+        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7, marginBottom: 0 }}>Por enquanto, somente o nome de exibição fica salvo neste navegador. Cadastro, nuvem e sincronização serão implementados na etapa de contas.</p>
+      </div>
+    </div>
+  );
+}
+
+function ComingSoon({ section }: { section: Exclude<Section, "Visão geral" | "Mundos" | "Configurações"> }) {
   const Icon = section === "Missões" ? Swords : section === "Projetos" ? Code2 : Users;
   const description = section === "Missões" ? "Desafios diários, contratos e objetivos especiais." : section === "Projetos" ? "Seu portfólio de projetos e experiências práticas." : "Equipes, guildas, torneios e colaboração multiplayer.";
   return <div className="coming-soon"><div className="coming-icon"><Icon size={30} /></div><div className="eyebrow">EM DESENVOLVIMENTO</div><h1>{section}<span className="title-dot">.</span></h1><p>{description}</p><div className="coming-line"><Gamepad2 size={16} /> Este módulo será construído nas próximas etapas.</div></div>;
