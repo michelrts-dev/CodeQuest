@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { executeJavaScriptSandbox } from "../lib/javascript-sandbox";
 import Editor from "@monaco-editor/react";
 import { BookOpen, Check, ChevronDown, Code2, Eye, EyeOff, Lightbulb, Play, RotateCcw, Terminal } from "lucide-react";
 
@@ -57,8 +58,9 @@ export default function EditorPage() {
   });
   const [showHint, setShowHint] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
-  const [consoleMessage, setConsoleMessage] = useState("O ambiente de execução isolado será conectado em uma próxima etapa. Seu código ainda não é executado.");
+  const [consoleMessage, setConsoleMessage] = useState("Selecione JavaScript para executar no ambiente isolado. Python e C++ aguardam a integração do executor correspondente.");
   const [checked, setChecked] = useState(false);
+  const [running, setRunning] = useState(false);
 
   const exercise = exercises.find((item) => item.id === language)!;
   const isStructureReady = code[language].includes(exercise.expected);
@@ -77,6 +79,21 @@ export default function EditorPage() {
         ? "Trecho esperado encontrado. Isso é apenas uma verificação estrutural, não uma execução do programa."
         : "O trecho esperado ainda não foi encontrado. Revise as instruções e a dica."
     );
+  };
+
+  const runCode = async () => {
+    if (language !== "javascript" || running) return;
+    setRunning(true);
+    setChecked(false);
+    setConsoleMessage("Executando JavaScript em ambiente isolado...");
+    try {
+      const output = await executeJavaScriptSandbox(code.javascript);
+      setConsoleMessage(output.length ? output.join("\\n") : "Programa finalizado sem saída.");
+    } catch {
+      setConsoleMessage("Não foi possível iniciar o ambiente isolado. Tente novamente.");
+    } finally {
+      setRunning(false);
+    }
   };
 
   const resetCode = () => {
@@ -107,7 +124,7 @@ export default function EditorPage() {
             <button type="button" className="editor-tool-button" onClick={() => setShowHint((value) => !value)}>
               {showHint ? <EyeOff size={14} /> : <Lightbulb size={14} />}{showHint ? "Ocultar dica" : "Ver dica"}
             </button>
-            <button type="button" className="editor-run-button" disabled title="A execução isolada ainda está em desenvolvimento"><Play size={14} /> Executar</button>
+            <button type="button" className="editor-run-button" onClick={() => void runCode()} disabled={language !== "javascript" || running} title={language === "javascript" ? "Executar em ambiente isolado" : "A execução de Python e C++ será conectada ao executor isolado na próxima etapa"}><Play size={14} /> {running ? "Executando..." : "Executar"}</button>
           </div>
         </div>
 
@@ -164,10 +181,10 @@ export default function EditorPage() {
 
         <section className="editor-preview">
           <div><Eye size={16} /><strong>Pré-visualização</strong></div>
-          <p>O painel de pré-visualização será ativado quando os desafios web e o executor seguro estiverem integrados.</p>
+          <p>A pré-visualização web será conectada aos desafios de HTML, CSS e JavaScript em uma etapa posterior.</p>
         </section>
       </section>
-      <p className="editor-safety-note">Por segurança, o botão Executar permanece desativado até a integração de um serviço isolado para executar código. Não executamos código de usuários diretamente no navegador ou no banco de dados.</p>
+      <p className="editor-safety-note">JavaScript roda em um iframe isolado, sem acesso à origem principal e com bloqueio de rede e limite de tempo. Python e C++ permanecerão indisponíveis até a integração de um executor isolado próprio. Nenhum código é executado no banco de dados.</p>
     </div>
   );
 }
