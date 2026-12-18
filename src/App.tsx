@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import AuthScreen from "./components/AuthScreen";
+import MissionsPage from "./components/MissionsPage";
 import type { ReactNode } from "react";
 import {
   Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
@@ -50,14 +51,19 @@ function AuthenticatedApp({ session }: { session: Session }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedWorld, setSelectedWorld] = useState<LearningWorld | null>(null);
   const [displayName, setDisplayName] = useState("Novato");
+  const [totalXp, setTotalXp] = useState(0);
+  const level = Math.floor(totalXp / 100) + 1;
 
   useEffect(() => {
     let active = true;
     const loadProfile = async () => {
-      const { data, error } = await supabase.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("display_name, xp").eq("id", session.user.id).maybeSingle();
       if (error) { console.error("Erro ao carregar perfil:", error); return; }
       if (data) {
-        if (active) setDisplayName(data.display_name);
+        if (active) {
+          setDisplayName(data.display_name);
+          setTotalXp(data.xp);
+        }
       } else {
         const { error: insertError } = await supabase.from("profiles").insert({ id: session.user.id, display_name: "Novato" });
         if (insertError) console.error("Erro ao criar perfil:", insertError);
@@ -96,7 +102,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
         <div className="profile-card">
           <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
-          <div className="profile-copy"><strong>{displayName}</strong><span>Explorador • Nível 01</span></div>
+          <div className="profile-copy"><strong>{displayName}</strong><span>Explorador • Nível {String(level).padStart(2, "0")}</span></div>
           <span className="online-dot" />
         </div>
 
@@ -111,7 +117,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
         <div className="nav-label nav-label-spaced">SUA EVOLUÇÃO</div>
         <div className="side-stats">
-          <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>340 XP</strong></div>
+          <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>{totalXp} XP</strong></div>
           <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>3 dias</strong></div>
           <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>2 / 24</strong></div>
         </div>
@@ -131,7 +137,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <div className="breadcrumb"><span>CODEQUEST</span><ChevronRight size={14} /><strong>{section.toUpperCase()}</strong></div>
           <div className="topbar-actions">
             <div className="top-pill"><Flame size={15} /><strong>3</strong><span>dias</span></div>
-            <div className="top-pill xp-pill"><Zap size={15} /><strong>340</strong><span>XP</span></div>
+            <div className="top-pill xp-pill"><Zap size={15} /><strong>{totalXp}</strong><span>XP</span></div>
             <button className="icon-button notification-button" aria-label="Notificações"><Activity size={18} /><i /></button>
             <div className="top-avatar">{displayName.slice(0, 1).toUpperCase()}</div>
           </div>
@@ -141,9 +147,11 @@ function AuthenticatedApp({ session }: { session: Session }) {
           {selectedWorld ? (
             <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} />
           ) : section === "Visão geral" ? (
-            <Dashboard onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
+            <Dashboard xp={totalXp} level={level} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
           ) : section === "Mundos" ? (
             <WorldsPage onOpenWorld={setSelectedWorld} />
+          ) : section === "Missões" ? (
+            <MissionsPage userId={session.user.id} totalXp={totalXp} onXpChange={setTotalXp} />
           ) : section === "Configurações" ? (
             <SettingsPage displayName={displayName} email={session.user.email ?? ""} onSave={saveDisplayName} onSignOut={signOut} />
           ) : (
@@ -155,12 +163,12 @@ function AuthenticatedApp({ session }: { session: Session }) {
   );
 }
 
-function Dashboard({ onOpenWorld, onOpenSection }: { onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
+function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; level: number; onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
   return (
     <>
       <section className="welcome-row">
         <div><div className="eyebrow"><Sparkles size={14} /> SUA PRÓXIMA CONQUISTA COMEÇA AGORA</div><h1>Bem-vindo à jornada<span className="title-dot">.</span></h1><p>O universo da programação está esperando por você. Pronto para evoluir?</p></div>
-        <div className="welcome-level"><div className="level-orbit"><Crown size={25} /></div><span>NÍVEL ATUAL</span><strong>01</strong><small>Aprendiz de Código</small></div>
+        <div className="welcome-level"><div className="level-orbit"><Crown size={25} /></div><span>NÍVEL ATUAL</span><strong>{String(level).padStart(2, "0")}</strong><small>Aprendiz de Código</small></div>
       </section>
 
       <section className="hero-card">
@@ -182,7 +190,7 @@ function Dashboard({ onOpenWorld, onOpenSection }: { onOpenWorld: (world: Learni
       </section>
 
       <section className="stats-grid">
-        <StatCard icon={<Zap size={18} />} label="Experiência total" value="340" suffix="XP" note="Continue acumulando" tone="purple" />
+        <StatCard icon={<Zap size={18} />} label="Experiência total" value={String(xp)} suffix="XP" note={`${xp % 100}/100 XP para o próximo nível`} tone="purple" />
         <StatCard icon={<Flame size={18} />} label="Sequência atual" value="3" suffix="dias" note="Você está no ritmo!" tone="orange" />
         <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="12" suffix="%" note="Sua evolução" tone="cyan" />
         <StatCard icon={<Award size={18} />} label="Conquistas" value="2" suffix="/ 24" note="Mais para desbloquear" tone="gold" />
