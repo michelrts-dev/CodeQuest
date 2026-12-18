@@ -1,69 +1,50 @@
-# Executor local do CodeQuest
+# Executor em nuvem do CodeQuest
 
-Este guia prepara uma instância local do Piston para desenvolvimento. Ela não publica o executor na internet e não conecta automaticamente o GitHub Pages ao Supabase hospedado.
+O CodeQuest foi projetado para funcionar pelo navegador. Você não precisa instalar Docker, Node.js, compiladores ou qualquer programa no computador para usar o site.
 
-## Antes de começar
+## Como a execução funciona
 
-- Use apenas um computador próprio ou uma máquina virtual dedicada.
-- Instale Docker Desktop e Git.
-- O Piston precisa de permissões elevadas para criar os ambientes isolados. Por isso, não execute esse serviço em computador compartilhado ou de terceiros.
-- Mantenha a API acessível somente em `127.0.0.1`. Não publique a porta 2000 na rede ou na internet: a API do Piston não oferece autenticação própria.
+1. O editor envia o código e a entrada padrão (stdin) à Edge Function do Supabase.
+2. O Supabase valida a sessão do usuário e aplica o limite de execuções.
+3. A Edge Function encaminha o programa para um serviço remoto de execução isolada (Judge0).
+4. O resultado volta ao console do CodeQuest.
 
-## Preparar o Piston
+O navegador não recebe chaves privadas do serviço de execução. A chave administrativa do Supabase permanece apenas no ambiente da Edge Function.
 
-Consulte as instruções oficiais em https://github.com/engineer-man/piston.
+## Serviço de execução da versão alpha
 
-No terminal, clone o projeto oficial:
+A configuração padrão usa `https://ce.judge0.com`, com possibilidade de trocar o endereço por meio do secret `JUDGE0_API_URL` no Supabase.
 
-```bash
-git clone https://github.com/engineer-man/piston
-cd piston
-```
+A instância pública é compartilhada e pode apresentar fila, indisponibilidade ou limites variáveis. Ela serve para testes da versão alpha, não é uma garantia de disponibilidade para produção. Se o serviço mudar suas regras ou deixar de aceitar chamadas públicas, será necessário configurar um provedor remoto compatível.
 
-A documentação oficial oferece uma implantação Docker Compose. Antes de iniciar, confira o arquivo Compose e garanta que a porta publicada esteja limitada ao endereço local (`127.0.0.1:2000:2000`), não a todas as interfaces de rede. Se o arquivo publicar a porta em todas as interfaces, ajuste o mapeamento antes de iniciar.
+Linguagens configuradas nesta versão:
+- JavaScript, Node.js 22 (Judge0 language ID 102).
+- Python 3.12 (Judge0 language ID 100).
+- C++ GCC 14 (Judge0 language ID 105).
 
-Inicie a API:
+Limites enviados pelo gateway:
+- Código: até 20.000 caracteres.
+- Entrada padrão: até 4.000 caracteres.
+- CPU: 2 segundos, com 1 segundo extra.
+- Tempo de parede: 5 segundos.
+- Memória: 128 MB.
+- Limite de uso: 10 novas execuções por usuário por minuto.
+- Saídas: limitadas a 12.000 caracteres.
 
-```bash
-docker compose up -d api
-```
+## Privacidade e segurança
 
-Instale as dependências do CLI oficial:
+O código digitado é enviado ao serviço externo para compilação/execução. Não coloque senhas, tokens, dados pessoais ou código privado no editor. Use somente exercícios e programas de teste.
 
-```bash
-cd cli
-npm install
-cd ..
-```
+O serviço externo executa código não confiável em infraestrutura própria. O CodeQuest também valida a sessão e limita o uso, mas não controla a disponibilidade nem todas as políticas operacionais do provedor externo.
 
-Consulte os pacotes de linguagens disponíveis:
+## Verificação
 
-```bash
-node cli/index.js ppman list
-```
+Depois de publicar a atualização, teste pelo site:
+1. JavaScript: `console.log("CodeQuest iniciado!")`.
+2. Python: `print("CodeQuest iniciado!")`.
+3. C++: programa mínimo com `std::cout`.
+4. Um programa que leia uma linha do stdin.
+5. Um erro de sintaxe para conferir a mensagem de falha.
+6. Uma chamada sem sessão autenticada, que deve ser recusada.
 
-Instale somente os runtimes necessários, usando os nomes e versões exibidos pelo próprio comando. Não presuma que uma linguagem está pronta antes de conferir a lista.
-
-## Verificar a API local
-
-Abra no navegador:
-
-```
-http://127.0.0.1:2000/api/v2/runtimes
-```
-
-A resposta deve ser uma lista JSON dos runtimes instalados. Confirme que JavaScript/Node.js, Python e C++ aparecem antes de testar programas.
-
-## Limite importante da integração atual
-
-O CodeQuest publicado usa uma Edge Function hospedada no Supabase. Essa função não consegue acessar `127.0.0.1` do seu computador. Portanto:
-
-- Esta instância local serve para desenvolvimento e validação local.
-- Não configure `PISTON_API_URL=http://127.0.0.1:2000` nos secrets do Supabase hospedado: esse endereço apontaria para o próprio ambiente do Supabase, não para seu computador.
-- Para habilitar execução no site publicado, será necessário hospedar o executor em uma máquina/serviço dedicado, com HTTPS, controle de acesso na rede e limites de recursos. Só então a URL poderá ser cadastrada como secret `PISTON_API_URL` no Supabase.
-- Nunca coloque URL privada, token ou chave em variáveis `VITE_*`, no frontend ou no Git.
-
-## Referências
-
-- Piston, instalação, API e requisitos: https://github.com/engineer-man/piston
-- API v2: https://piston.readthedocs.io/en/latest/api-v2/
+Não considere a execução aprovada apenas porque o botão respondeu. Confira o texto retornado no console.
