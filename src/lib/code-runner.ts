@@ -16,10 +16,10 @@ type ExecutionResult = {
   };
 };
 
-export async function executeCode(language: CodeLanguage, code: string): Promise<ExecutionResult> {
+export async function executeCode(language: CodeLanguage, code: string, stdin = ""): Promise<ExecutionResult> {
   const { data, error } = await supabase.functions.invoke<ExecutionResult | { error: string }>(
     "execute-code",
-    { body: { language, code } },
+    { body: { language, code, stdin } },
   );
 
   if (error) {
