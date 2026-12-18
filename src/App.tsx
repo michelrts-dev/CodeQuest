@@ -58,6 +58,10 @@ function AuthenticatedApp({ session }: { session: Session }) {
   const [selectedWorld, setSelectedWorld] = useState<LearningWorld | null>(null);
   const [displayName, setDisplayName] = useState("Novato");
   const [totalXp, setTotalXp] = useState(0);
+  const [completedChallenges, setCompletedChallenges] = useState(0);
+  const worlds = learningWorlds.map((world) => world.id === 1
+    ? { ...world, progress: Math.round((completedChallenges / 3) * 100), status: completedChallenges >= 3 ? "completed" as const : "available" as const }
+    : world);
   const level = Math.floor(totalXp / 100) + 1;
 
   useEffect(() => {
@@ -76,6 +80,13 @@ function AuthenticatedApp({ session }: { session: Session }) {
       }
     };
     void loadProfile();
+    return () => { active = false; };
+  }, [session.user.id]);
+
+  useEffect(() => {
+    let active = true;
+    supabase.from("challenge_completions").select("challenge_id", { count: "exact", head: true }).eq("user_id", session.user.id)
+      .then(({ count, error }) => { if (active && !error) setCompletedChallenges(count ?? 0); });
     return () => { active = false; };
   }, [session.user.id]);
 
@@ -153,9 +164,9 @@ function AuthenticatedApp({ session }: { session: Session }) {
           {selectedWorld ? (
             <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} onOpenMissions={() => openSection("Missões")} onOpenEditor={() => openSection("Editor")} />
           ) : section === "Visão geral" ? (
-            <Dashboard xp={totalXp} level={level} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
+            <Dashboard xp={totalXp} level={level} worlds={worlds} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
           ) : section === "Mundos" ? (
-            <WorldsPage onOpenWorld={setSelectedWorld} />
+            <WorldsPage worlds={worlds} onOpenWorld={setSelectedWorld} />
           ) : section === "Missões" ? (
             <MissionsPage userId={session.user.id} totalXp={totalXp} onXpChange={setTotalXp} />
           ) : section === "Editor" ? (
@@ -173,7 +184,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
   );
 }
 
-function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; level: number; onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
+function Dashboard({ xp, level, worlds, onOpenWorld, onOpenSection }: { xp: number; level: number; worlds: LearningWorld[]; onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
   return (
     <>
       <section className="welcome-row">
@@ -187,7 +198,7 @@ function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; leve
           <div className="hero-tag"><span /> MISSÃO PRINCIPAL</div>
           <h2>Desperte seu<br /><span>potencial</span> digital.</h2>
           <p>Todo grande desenvolvedor começou com uma primeira linha de código. Sua história começa no Núcleo da Programação.</p>
-          <button className="primary-button" onClick={() => onOpenWorld(learningWorlds[0])}>Continuar jornada <ArrowRight size={17} /></button>
+          <button className="primary-button" onClick={() => onOpenWorld(worlds[0])}>Continuar jornada <ArrowRight size={17} /></button>
           <div className="hero-meta"><span><BookOpen size={14} /> 3 desafios iniciais</span><span><Gem size={14} /> +150 XP disponíveis</span></div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -208,7 +219,7 @@ function Dashboard({ xp, level, onOpenWorld, onOpenSection }: { xp: number; leve
 
       <section className="section-heading"><div><div className="eyebrow">EXPLORE E APRENDA</div><h2>Seus mundos</h2><p>Cada mundo é uma nova habilidade para desbloquear.</p></div><button className="text-button" onClick={() => onOpenSection("Mundos")}>Ver todos <ArrowRight size={16} /></button></section>
       <section className="world-grid">
-        {learningWorlds.slice(0, 4).map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}
+        {worlds.slice(0, 4).map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}
       </section>
 
       <section className="bottom-grid">
@@ -233,8 +244,8 @@ function WorldCard({ world, onClick }: { world: LearningWorld; onClick: () => vo
   </button>;
 }
 
-function WorldsPage({ onOpenWorld }: { onOpenWorld: (world: LearningWorld) => void }) {
-  return <><div className="page-title-block"><div className="eyebrow"><Compass size={14} /> MAPA DA JORNADA</div><h1>Seus mundos<span className="title-dot">.</span></h1><p>Oito territórios. Novas habilidades. Uma jornada de evolução.</p></div><div className="world-grid all-worlds">{learningWorlds.map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}</div></>;
+function WorldsPage({ worlds, onOpenWorld }: { worlds: LearningWorld[]; onOpenWorld: (world: LearningWorld) => void }) {
+  return <><div className="page-title-block"><div className="eyebrow"><Compass size={14} /> MAPA DA JORNADA</div><h1>Seus mundos<span className="title-dot">.</span></h1><p>Oito territórios. Novas habilidades. Uma jornada de evolução.</p></div><div className="world-grid all-worlds">{worlds.map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}</div></>;
 }
 
 function WorldDetail({ world, onBack, onOpenMissions, onOpenEditor }: { world: LearningWorld; onBack: () => void; onOpenMissions: () => void; onOpenEditor: () => void }) {
