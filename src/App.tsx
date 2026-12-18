@@ -1,0 +1,174 @@
+import { useState } from "react";
+import {
+  Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
+  Code2, Compass, Crown, Flame, Gamepad2, Gem, Globe2, GraduationCap,
+  LayoutDashboard, LockKeyhole, Menu, Rocket, Settings2, ShieldCheck,
+  Sparkles, Swords, Trophy, Users, X, Zap,
+} from "lucide-react";
+import { learningWorlds, type LearningWorld } from "./data/worlds";
+
+type Section = "Visão geral" | "Mundos" | "Missões" | "Projetos" | "Comunidade";
+
+const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
+  { label: "Visão geral", icon: LayoutDashboard },
+  { label: "Mundos", icon: Compass },
+  { label: "Missões", icon: Swords },
+  { label: "Projetos", icon: Code2 },
+  { label: "Comunidade", icon: Users },
+];
+
+function App() {
+  const [section, setSection] = useState<Section>("Visão geral");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedWorld, setSelectedWorld] = useState<LearningWorld | null>(null);
+
+  const openSection = (next: Section) => {
+    setSection(next);
+    setSidebarOpen(false);
+    setSelectedWorld(null);
+  };
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+        <div className="brand">
+          <div className="brand-mark"><Code2 size={22} /></div>
+          <span>CODE<span className="brand-accent">QUEST</span></span>
+          <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu"><X size={19} /></button>
+        </div>
+
+        <div className="profile-card">
+          <div className="avatar">M</div>
+          <div className="profile-copy"><strong>Novato</strong><span>Explorador • Nível 01</span></div>
+          <span className="online-dot" />
+        </div>
+
+        <div className="nav-label">JORNADA</div>
+        <nav className="main-nav" aria-label="Navegação principal">
+          {navigation.map(({ label, icon: Icon }) => (
+            <button key={label} className={`nav-item ${section === label ? "active" : ""}`} onClick={() => openSection(label)}>
+              <Icon size={18} /><span>{label}</span>{section === label && <span className="nav-indicator" />}
+            </button>
+          ))}
+        </nav>
+
+        <div className="nav-label nav-label-spaced">SUA EVOLUÇÃO</div>
+        <div className="side-stats">
+          <div><span className="stat-icon purple"><Zap size={15} /></span><span>Experiência</span><strong>340 XP</strong></div>
+          <div><span className="stat-icon orange"><Flame size={15} /></span><span>Sequência</span><strong>3 dias</strong></div>
+          <div><span className="stat-icon gold"><Trophy size={15} /></span><span>Conquistas</span><strong>2 / 24</strong></div>
+        </div>
+
+        <div className="sidebar-bottom">
+          <div className="help-card"><CircleHelp size={17} /><div><strong>Precisa de ajuda?</strong><span>Consulte o guia da jornada.</span></div><ChevronRight size={16} /></div>
+          <button className="nav-item settings-button"><Settings2 size={18} /><span>Configurações</span></button>
+          <div className="sidebar-version">CODEQUEST <span>ALPHA 0.1</span></div>
+        </div>
+      </aside>
+
+      {sidebarOpen && <button className="mobile-scrim" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)} />}
+
+      <main className="main-area">
+        <header className="topbar">
+          <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Abrir menu"><Menu size={21} /></button>
+          <div className="breadcrumb"><span>CODEQUEST</span><ChevronRight size={14} /><strong>{section.toUpperCase()}</strong></div>
+          <div className="topbar-actions">
+            <div className="top-pill"><Flame size={15} /><strong>3</strong><span>dias</span></div>
+            <div className="top-pill xp-pill"><Zap size={15} /><strong>340</strong><span>XP</span></div>
+            <button className="icon-button notification-button" aria-label="Notificações"><Activity size={18} /><i /></button>
+            <div className="top-avatar">M</div>
+          </div>
+        </header>
+
+        <div className="page-content">
+          {selectedWorld ? (
+            <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} />
+          ) : section === "Visão geral" ? (
+            <Dashboard onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
+          ) : section === "Mundos" ? (
+            <WorldsPage onOpenWorld={setSelectedWorld} />
+          ) : (
+            <ComingSoon section={section} />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Dashboard({ onOpenWorld, onOpenSection }: { onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
+  return (
+    <>
+      <section className="welcome-row">
+        <div><div className="eyebrow"><Sparkles size={14} /> SUA PRÓXIMA CONQUISTA COMEÇA AGORA</div><h1>Bem-vindo à jornada<span className="title-dot">.</span></h1><p>O universo da programação está esperando por você. Pronto para evoluir?</p></div>
+        <div className="welcome-level"><div className="level-orbit"><Crown size={25} /></div><span>NÍVEL ATUAL</span><strong>01</strong><small>Aprendiz de Código</small></div>
+      </section>
+
+      <section className="hero-card">
+        <div className="hero-grid" />
+        <div className="hero-content">
+          <div className="hero-tag"><span /> MISSÃO PRINCIPAL</div>
+          <h2>Desperte seu<br /><span>potencial</span> digital.</h2>
+          <p>Todo grande desenvolvedor começou com uma primeira linha de código. Sua história começa no Núcleo da Programação.</p>
+          <button className="primary-button" onClick={() => onOpenWorld(learningWorlds[0])}>Continuar jornada <ArrowRight size={17} /></button>
+          <div className="hero-meta"><span><BookOpen size={14} /> Lição 4 de 12</span><span><Gem size={14} /> +120 XP disponíveis</span></div>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="planet-ring ring-one" /><div className="planet-ring ring-two" />
+          <div className="planet"><Code2 size={62} strokeWidth={1.25} /></div>
+          <div className="float-chip chip-one"><span>01</span> LOGIC_CORE</div>
+          <div className="float-chip chip-two"><Zap size={14} /> SYSTEM ONLINE</div>
+          <div className="float-node node-one" /><div className="float-node node-two" />
+        </div>
+      </section>
+
+      <section className="stats-grid">
+        <StatCard icon={<Zap size={18} />} label="Experiência total" value="340" suffix="XP" note="Continue acumulando" tone="purple" />
+        <StatCard icon={<Flame size={18} />} label="Sequência atual" value="3" suffix="dias" note="Você está no ritmo!" tone="orange" />
+        <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="12" suffix="%" note="Sua evolução" tone="cyan" />
+        <StatCard icon={<Award size={18} />} label="Conquistas" value="2" suffix="/ 24" note="Mais para desbloquear" tone="gold" />
+      </section>
+
+      <section className="section-heading"><div><div className="eyebrow">EXPLORE E APRENDA</div><h2>Seus mundos</h2><p>Cada mundo é uma nova habilidade para desbloquear.</p></div><button className="text-button" onClick={() => onOpenSection("Mundos")}>Ver todos <ArrowRight size={16} /></button></section>
+      <section className="world-grid">
+        {learningWorlds.slice(0, 4).map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}
+      </section>
+
+      <section className="bottom-grid">
+        <div className="panel mission-panel"><div className="panel-heading"><div><span className="panel-kicker">OBJETIVO DO DIA</span><h3>Pequenos passos, grandes códigos.</h3></div><div className="panel-icon"><Rocket size={19} /></div></div><p>Complete uma atividade para manter sua sequência e fortalecer sua lógica.</p><div className="daily-progress"><div><span>Progresso diário</span><strong>0/1</strong></div><div className="progress-track"><span style={{ width: "0%" }} /></div></div><button className="secondary-button" onClick={() => onOpenSection("Missões")}>Ver missões <ArrowRight size={15} /></button></div>
+        <div className="panel community-panel"><div className="community-icon"><Globe2 size={22} /></div><span className="panel-kicker">UM UNIVERSO COMPARTILHADO</span><h3>Aprenda em equipe.</h3><p>Em breve, explore desafios com outros jogadores, participe de equipes e compartilhe seus projetos.</p><div className="community-footer"><div className="mini-avatars"><span>M</span><span>+</span><span>+</span></div><span>Multiplayer em desenvolvimento</span></div></div>
+      </section>
+      <footer className="page-footer"><span>CODEQUEST © 2026</span><span>CONSTRUA. APRENDA. EVOLUA.</span></footer>
+    </>
+  );
+}
+
+function StatCard({ icon, label, value, suffix, note, tone }: { icon: React.ReactNode; label: string; value: string; suffix: string; note: string; tone: string }) {
+  return <div className="stat-card"><div className={`stat-card-icon ${tone}`}>{icon}</div><span className="stat-label">{label}</span><div className="stat-value">{value}<small>{suffix}</small></div><span className="stat-note">{note}</span></div>;
+}
+
+function WorldCard({ world, onClick }: { world: LearningWorld; onClick: () => void }) {
+  const locked = world.status === "locked";
+  return <button className={`world-card ${world.color} ${locked ? "locked" : ""}`} onClick={onClick}>
+    <div className="world-card-top"><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span>{locked ? <LockKeyhole size={16} /> : <span className="world-status">DISPONÍVEL</span>}</div>
+    <div className="world-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h3>{world.name}</h3><p>{world.subtitle}</p>
+    <div className="world-card-bottom"><div className="world-progress"><div><span>Progresso</span><strong>{world.progress}%</strong></div><div className="progress-track"><span style={{ width: `${world.progress}%` }} /></div></div><ChevronRight size={18} /></div>
+  </button>;
+}
+
+function WorldsPage({ onOpenWorld }: { onOpenWorld: (world: LearningWorld) => void }) {
+  return <><div className="page-title-block"><div className="eyebrow"><Compass size={14} /> MAPA DA JORNADA</div><h1>Seus mundos<span className="title-dot">.</span></h1><p>Oito territórios. Novas habilidades. Uma jornada de evolução.</p></div><div className="world-grid all-worlds">{learningWorlds.map((world) => <WorldCard key={world.id} world={world} onClick={() => onOpenWorld(world)} />)}</div></>;
+}
+
+function WorldDetail({ world, onBack }: { world: LearningWorld; onBack: () => void }) {
+  const locked = world.status === "locked";
+  return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.lessons} lições planejadas</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked && <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div>}</div></div>;
+}
+
+function ComingSoon({ section }: { section: Exclude<Section, "Visão geral" | "Mundos"> }) {
+  const Icon = section === "Missões" ? Swords : section === "Projetos" ? Code2 : Users;
+  const description = section === "Missões" ? "Desafios diários, contratos e objetivos especiais." : section === "Projetos" ? "Seu portfólio de projetos e experiências práticas." : "Equipes, guildas, torneios e colaboração multiplayer.";
+  return <div className="coming-soon"><div className="coming-icon"><Icon size={30} /></div><div className="eyebrow">EM DESENVOLVIMENTO</div><h1>{section}<span className="title-dot">.</span></h1><p>{description}</p><div className="coming-line"><Gamepad2 size={16} /> Este módulo será construído nas próximas etapas.</div></div>;
+}
+
+export default App;
