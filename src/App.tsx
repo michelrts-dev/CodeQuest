@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "./lib/supabase";
+import AuthScreen from "./components/AuthScreen";
 import type { ReactNode } from "react";
 import {
   Activity, ArrowRight, Award, BookOpen, ChevronRight, CircleHelp,
@@ -20,18 +23,60 @@ const navigation: { label: Section; icon: typeof LayoutDashboard }[] = [
 ];
 
 function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (error) console.error("Não foi possível recuperar a sessão:", error);
+      setSession(data.session);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, []);
+
+  if (authLoading) return <div className="auth-loading" role="status">Preparando sua jornada...</div>;
+  if (!session) return <AuthScreen />;
+  return <AuthenticatedApp session={session} />;
+}
+
+function AuthenticatedApp({ session }: { session: Session }) {
   const [section, setSection] = useState<Section>("Visão geral");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedWorld, setSelectedWorld] = useState<LearningWorld | null>(null);
-  const [displayName, setDisplayName] = useState(() => {
-    try { return localStorage.getItem("codequest.displayName") || "Novato"; }
-    catch { return "Novato"; }
-  });
+  const [displayName, setDisplayName] = useState("Novato");
 
-  const saveDisplayName = (name: string) => {
+  useEffect(() => {
+    let active = true;
+    const loadProfile = async () => {
+      const { data, error } = await supabase.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle();
+      if (error) { console.error("Erro ao carregar perfil:", error); return; }
+      if (data) {
+        if (active) setDisplayName(data.display_name);
+      } else {
+        const { error: insertError } = await supabase.from("profiles").insert({ id: session.user.id, display_name: "Novato" });
+        if (insertError) console.error("Erro ao criar perfil:", insertError);
+      }
+    };
+    void loadProfile();
+    return () => { active = false; };
+  }, [session.user.id]);
+
+  const saveDisplayName = async (name: string) => {
     const normalized = name.trim().slice(0, 20) || "Novato";
+    const { error } = await supabase.from("profiles").update({ display_name: normalized, updated_at: new Date().toISOString() }).eq("id", session.user.id);
+    if (error) throw error;
     setDisplayName(normalized);
-    try { localStorage.setItem("codequest.displayName", normalized); } catch { /* armazenamento local indisponível */ }
+  };
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error("Erro ao encerrar sessão:", error);
   };
 
   const openSection = (next: Section) => {
@@ -100,7 +145,7 @@ function App() {
           ) : section === "Mundos" ? (
             <WorldsPage onOpenWorld={setSelectedWorld} />
           ) : section === "Configurações" ? (
-            <SettingsPage displayName={displayName} onSave={saveDisplayName} />
+            <SettingsPage displayName={displayName} email={session.user.email ?? ""} onSave={saveDisplayName} onSignOut={signOut} />
           ) : (
             <ComingSoon section={section} />
           )}
@@ -179,15 +224,26 @@ function WorldDetail({ world, onBack }: { world: LearningWorld; onBack: () => vo
   return <div className="detail-page"><button className="back-button" onClick={onBack}>← Voltar aos mundos</button><div className={`detail-banner ${world.color}`}><span className="world-number">MUNDO {String(world.id).padStart(2, "0")}</span><div className="detail-symbol">{world.symbol}</div><span className="world-language">{world.language}</span><h1>{world.name}</h1><p>{world.subtitle}</p></div><div className="panel detail-panel"><div className="eyebrow">STATUS DO MUNDO</div><h2>{locked ? "Este mundo ainda está bloqueado." : "Sua jornada continua aqui."}</h2><p>{locked ? "Conclua os requisitos dos mundos anteriores para desbloquear este território. O progresso será liberado conforme seu domínio prático evoluir." : "Este território está disponível para exploração. As lições e desafios serão adicionados nas próximas etapas do desenvolvimento."}</p><div className="detail-meta"><span><BookOpen size={16} /> {world.lessons} lições planejadas</span><span><Activity size={16} /> {world.progress}% de progresso</span></div>{locked && <div className="locked-note"><LockKeyhole size={16} /> Requisitos de desbloqueio ainda não implementados.</div>}</div></div>;
 }
 
-function SettingsPage({ displayName, onSave }: { displayName: string; onSave: (name: string) => void }) {
+function SettingsPage({ displayName, email, onSave, onSignOut }: { displayName: string; email: string; onSave: (name: string) => Promise<void>; onSignOut: () => Promise<void> }) {
   const [name, setName] = useState(displayName);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSave(name);
-    setName(name.trim().slice(0, 20) || "Novato");
-    setSaved(true);
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+    try {
+      await onSave(name);
+      setName(name.trim().slice(0, 20) || "Novato");
+      setSaved(true);
+    } catch {
+      setSaveError("Não foi possível salvar. Tente novamente.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -195,17 +251,21 @@ function SettingsPage({ displayName, onSave }: { displayName: string; onSave: (n
       <div className="page-title-block"><div className="eyebrow"><Settings2 size={14} /> PERSONALIZE SUA JORNADA</div><h1>Configurações<span className="title-dot">.</span></h1><p>Preferências básicas do seu perfil neste dispositivo.</p></div>
       <form className="panel" onSubmit={submit} style={{ maxWidth: 560 }}>
         <div className="panel-kicker">PERFIL LOCAL</div><h3 style={{ margin: "8px 0 6px" }}>Nome de exibição</h3>
-        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7 }}>Esse nome aparece na interface. Não é uma conta e ainda não é sincronizado entre dispositivos.</p>
+        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7 }}>Esse nome aparece na interface e fica vinculado à sua conta.</p>
+        <label style={{ display: "block", color: "#aab4c9", fontSize: 10, marginTop: 16 }}>E-MAIL DA CONTA</label>
+        <p style={{ color: "#edf0ff", fontSize: 12, margin: "6px 0 0" }}>{email}</p>
         <label htmlFor="display-name" style={{ display: "block", color: "#aab4c9", fontSize: 10, margin: "18px 0 7px" }}>COMO QUER SER IDENTIFICADO?</label>
         <input id="display-name" value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} maxLength={20} autoComplete="nickname" style={{ width: "100%", padding: "11px 12px", borderRadius: 8, border: "1px solid #303950", background: "#0b101c", color: "#edf0ff", font: "inherit", fontSize: 12 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14 }}>
-          <button className="primary-button" type="submit">Salvar perfil</button>
-          {saved && <span role="status" style={{ color: "#6fd9b0", fontSize: 10 }}>Preferência salva neste dispositivo.</span>}
+          <button className="primary-button" type="submit" disabled={saving}>{saving ? "Salvando..." : "Salvar perfil"}</button>
+          {saved && <span role="status" style={{ color: "#6fd9b0", fontSize: 10 }}>Perfil salvo na sua conta.</span>}
+          {saveError && <span role="alert" style={{ color: "#ff9b9b", fontSize: 10 }}>{saveError}</span>}
         </div>
       </form>
       <div className="panel" style={{ maxWidth: 560, marginTop: 14 }}>
         <div className="panel-kicker">PRIVACIDADE E DADOS</div><h3 style={{ margin: "8px 0 6px" }}>Armazenamento local</h3>
-        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7, marginBottom: 0 }}>Por enquanto, somente o nome de exibição fica salvo neste navegador. Cadastro, nuvem e sincronização serão implementados na etapa de contas.</p>
+        <p style={{ color: "#929db4", fontSize: 11, lineHeight: 1.7, marginBottom: 0 }}>Seu perfil fica armazenado no banco de dados do CodeQuest e protegido por políticas que limitam o acesso à própria conta.</p>
+        <button className="secondary-button" type="button" onClick={() => void onSignOut()}>Sair da conta</button>
       </div>
     </div>
   );
