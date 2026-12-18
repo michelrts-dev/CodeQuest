@@ -88,7 +88,7 @@ export default function EditorPage() {
     setConsoleMessage("Executando JavaScript em ambiente isolado...");
     try {
       const output = await executeJavaScriptSandbox(code.javascript);
-      setConsoleMessage(output.length ? output.join("\\n") : "Programa finalizado sem saída.");
+      setConsoleMessage(output.length ? output.join("\n") : "Programa finalizado sem saída.");
     } catch {
       setConsoleMessage("Não foi possível iniciar o ambiente isolado. Tente novamente.");
     } finally {
