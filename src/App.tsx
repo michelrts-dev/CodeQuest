@@ -164,7 +164,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           {selectedWorld ? (
             <WorldDetail world={selectedWorld} onBack={() => setSelectedWorld(null)} onOpenMissions={() => openSection("Missões")} onOpenEditor={() => openSection("Editor")} />
           ) : section === "Visão geral" ? (
-            <Dashboard xp={totalXp} level={level} worlds={worlds} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
+            <Dashboard xp={totalXp} level={level} completedChallenges={completedChallenges} worlds={worlds} onOpenWorld={setSelectedWorld} onOpenSection={openSection} />
           ) : section === "Mundos" ? (
             <WorldsPage worlds={worlds} onOpenWorld={setSelectedWorld} />
           ) : section === "Missões" ? (
@@ -184,7 +184,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
   );
 }
 
-function Dashboard({ xp, level, worlds, onOpenWorld, onOpenSection }: { xp: number; level: number; worlds: LearningWorld[]; onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
+function Dashboard({ xp, level, completedChallenges, worlds, onOpenWorld, onOpenSection }: { xp: number; level: number; completedChallenges: number; worlds: LearningWorld[]; onOpenWorld: (world: LearningWorld) => void; onOpenSection: (section: Section) => void }) {
   return (
     <>
       <section className="welcome-row">
@@ -214,7 +214,7 @@ function Dashboard({ xp, level, worlds, onOpenWorld, onOpenSection }: { xp: numb
         <StatCard icon={<Zap size={18} />} label="Experiência total" value={String(xp)} suffix="XP" note={`${xp % 100}/100 XP para o próximo nível`} tone="purple" />
         <StatCard icon={<Flame size={18} />} label="Sequência atual" value="0" suffix="dias" note="Começa após sua primeira atividade" tone="orange" />
         <StatCard icon={<ShieldCheck size={18} />} label="Domínio geral" value="0" suffix="%" note="Indicador em desenvolvimento" tone="cyan" />
-        <StatCard icon={<Award size={18} />} label="Conquistas" value={String(completedChallenges)} suffix="/ 3" note="Conquistas dos desafios iniciais" tone="gold" />
+        <StatCard icon={<Award size={18} />} label="Desafios concluídos" value={String(completedChallenges)} suffix="/ 6" note="Desafios iniciais de programação" tone="gold" />
       </section>
 
       <section className="section-heading"><div><div className="eyebrow">EXPLORE E APRENDA</div><h2>Seus mundos</h2><p>Cada mundo é uma nova habilidade para desbloquear.</p></div><button className="text-button" onClick={() => onOpenSection("Mundos")}>Ver todos <ArrowRight size={16} /></button></section>
