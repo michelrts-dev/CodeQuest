@@ -61,6 +61,7 @@ export default function EditorPage() {
   const [consoleMessage, setConsoleMessage] = useState("Escolha uma linguagem e execute seu código pelo serviço isolado do CodeQuest.");
   const [checked, setChecked] = useState(false);
   const [running, setRunning] = useState(false);
+  const [stdin, setStdin] = useState("");
 
   const exercise = exercises.find((item) => item.id === language)!;
   const isStructureReady = code[language].includes(exercise.expected);
@@ -87,7 +88,7 @@ export default function EditorPage() {
     setChecked(false);
     setConsoleMessage(`Executando ${exercise.name} no ambiente isolado...`);
     try {
-      const result = await executeCode(language, code[language]);
+      const result = await executeCode(language, code[language], stdin);
       const compileOutput = result.compile?.output?.trim();
       const runOutput = result.run.output?.trim();
       const output = [compileOutput, runOutput].filter(Boolean).join("\n");
@@ -177,6 +178,20 @@ export default function EditorPage() {
             }}
           />
         </div>
+
+        <section className="editor-stdin">
+          <label htmlFor="editor-stdin-input">ENTRADA PADRÃO (STDIN)</label>
+          <textarea
+            id="editor-stdin-input"
+            value={stdin}
+            onChange={(event) => setStdin(event.target.value)}
+            maxLength={4000}
+            rows={3}
+            placeholder={"Digite os dados que o programa deve receber. Ex.:\nMichel\n16"}
+            spellCheck={false}
+          />
+          <span>Até 4.000 caracteres. Cada linha pode ser lida pelo seu programa.</span>
+        </section>
 
         <div className="editor-actions-row">
           <button type="button" className="secondary-button" onClick={checkStructure}><Check size={14} /> Verificar estrutura</button>
