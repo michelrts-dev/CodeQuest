@@ -196,7 +196,7 @@ export default function MissionsPage({
                 <button
                   className="primary-button"
                   type="button"
-                  disabled={!answers[challenge.id] || isCompleted || isSubmitting || loading}
+                  disabled={!answers[challenge.id] || isCompleted || submitting !== null || loading}
                   onClick={() => void submitAnswer(challenge)}
                 >
                   {isCompleted ? <><CheckCircle2 size={15} /> Concluído</> : isSubmitting ? "Verificando..." : <>Enviar resposta <Send size={14} /></>}
