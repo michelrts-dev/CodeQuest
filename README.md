@@ -9,7 +9,7 @@ CodeQuest é uma plataforma educacional gamificada para ensinar lógica de progr
 - Cadastro, confirmação de e-mail, login, recuperação e atualização de senha via Supabase Auth.
 - Perfil com nome de exibição salvo na conta.
 - Primeiro mundo disponível para testes.
-- Três desafios introdutórios de múltipla escolha para JavaScript, Python e C++.
+- Seis desafios introdutórios de múltipla escolha para JavaScript, Python e C++, incluindo variáveis e saída de texto.
 - Registro de conclusão e XP no Supabase, com proteção contra recompensa duplicada.
 - Editor Monaco com seleção de linguagem, modelos iniciais, dicas, verificação estrutural, console e entrada padrão (stdin).
 - Gateway de execução em nuvem com autenticação, limite de uso e encaminhamento para Judge0.
@@ -38,7 +38,7 @@ CodeQuest é uma plataforma educacional gamificada para ensinar lógica de progr
 
 Acesse: https://michelrts-dev.github.io/CodeQuest/
 
-O roteiro de testes está em [docs/ROTEIRO_DE_TESTES.md](docs/ROTEIRO_DE_TESTES.md). Ele separa o que já pode ser testado do que depende de validação do serviço externo.
+O roteiro de testes está em [docs/ROTEIRO_DE_TESTES.md](docs/ROTEIRO_DE_TESTES.md). O conceito do mentor está em [docs/game-design/mestre-byte.md](docs/game-design/mestre-byte.md). Ele separa o que já pode ser testado do que depende de validação do serviço externo.
 
 ## Sem instalação local
 
@@ -77,4 +77,4 @@ docs/
 
 ## Estado do projeto
 
-**Alpha 0.2:** autenticação, perfil, primeiros desafios, editor e gateway de execução em nuvem disponíveis para validação. A disponibilidade do serviço externo e o comportamento real das três linguagens ainda precisam ser testados na aplicação publicada.
+**Alpha 0.3:** autenticação, perfil, seis desafios iniciais, editor, projetos e gateway de execução em nuvem disponíveis para validação. A disponibilidade do serviço externo e o comportamento real das três linguagens ainda precisam ser testados na aplicação publicada.
